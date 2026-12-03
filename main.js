@@ -33,9 +33,10 @@
     hand: '"ZCOOL KuaiLe", "Klee One", "Noto Serif SC", sans-serif',
   };
   const randomImages = [
-    "radial-gradient(circle at 28% 24%, rgba(149,132,164,.72), transparent 28%), radial-gradient(circle at 78% 35%, rgba(232,123,92,.72), transparent 30%), linear-gradient(160deg, #ffe8db, #f9bd98)",
-    "radial-gradient(circle at 26% 76%, rgba(111,128,102,.62), transparent 30%), radial-gradient(circle at 70% 26%, rgba(249,189,152,.8), transparent 34%), linear-gradient(160deg, #fff6df, #a7cbd0)",
-    "radial-gradient(circle at 22% 26%, rgba(167,203,208,.78), transparent 31%), radial-gradient(circle at 70% 68%, rgba(232,123,92,.58), transparent 32%), linear-gradient(160deg, #ffe8db, #f4d7c7)",
+    "linear-gradient(132deg, rgba(255,248,242,.64) 0 22%, transparent 22% 100%), linear-gradient(28deg, transparent 0 48%, rgba(255,255,255,.34) 48% 59%, transparent 59% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px 7px), linear-gradient(160deg, #f2d6c8 0%, #c9d9d9 54%, #f8eadf 100%)",
+    "linear-gradient(145deg, rgba(255,250,243,.48) 0 30%, transparent 30% 100%), linear-gradient(205deg, transparent 0 42%, rgba(143,126,151,.18) 42% 60%, transparent 60% 100%), repeating-linear-gradient(0deg, rgba(94,74,61,.045) 0 1px, transparent 1px 8px), linear-gradient(165deg, #f7e3d7 0%, #d7b7a9 48%, #879b8b 100%)",
+    "linear-gradient(118deg, rgba(255,255,255,.42) 0 18%, transparent 18% 100%), linear-gradient(36deg, transparent 0 50%, rgba(232,123,92,.18) 50% 67%, transparent 67% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 1px, transparent 1px 6px), linear-gradient(155deg, #efe1d4 0%, #aabfc6 46%, #e8b49f 100%)",
+    "linear-gradient(150deg, rgba(255,246,223,.54) 0 26%, transparent 26% 100%), linear-gradient(32deg, transparent 0 46%, rgba(111,128,102,.2) 46% 64%, transparent 64% 100%), repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 6px), linear-gradient(165deg, #f8d9c9 0%, #d9c3b8 50%, #9584a4 100%)",
   ];
 
   let entering = false;
