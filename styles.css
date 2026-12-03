@@ -1,0 +1,293 @@
+:root {
+  --ink: #1a120c;
+  --ink-soft: rgba(26, 18, 12, 0.78);
+  --cream: #fff6eb;
+  --glow: rgba(255, 214, 170, 0.55);
+  --ripple: rgba(255, 248, 240, 0.55);
+  --btn-fill: rgba(255, 246, 235, 0.22);
+  --btn-border: rgba(255, 236, 214, 0.7);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #1c1410;
+  color: var(--ink);
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.landing {
+  position: relative;
+  min-height: 100dvh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    calc(12vh + env(safe-area-inset-top, 0px))
+    28px
+    calc(8vh + var(--safe-bottom));
+  isolation: isolate;
+  transition: opacity 0.55s ease, transform 0.55s ease, filter 0.55s ease;
+}
+
+.landing.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    url("./assets/bg.jpg") center 42% / cover no-repeat;
+  transform: scale(1.02);
+  animation: bg-drift 18s ease-in-out infinite alternate;
+}
+
+.bg-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 214, 180, 0.18) 0%,
+      rgba(20, 12, 8, 0.08) 38%,
+      rgba(20, 12, 8, 0.28) 72%,
+      rgba(18, 10, 6, 0.55) 100%
+    );
+  pointer-events: none;
+}
+
+.hero {
+  text-align: center;
+  animation: rise-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brand {
+  font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", cursive;
+  font-size: clamp(3.6rem, 16vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  line-height: 1.1;
+  color: var(--ink);
+  text-indent: 0.18em;
+  text-shadow:
+    0 1px 0 rgba(255, 236, 210, 0.35),
+    0 8px 28px rgba(80, 40, 10, 0.18),
+    0 0 40px var(--glow);
+  animation: ink-breathe 4.5s ease-in-out infinite;
+}
+
+.tagline {
+  margin-top: 1.1rem;
+  font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 10px rgba(255, 230, 200, 0.45);
+  animation: rise-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.cta-wrap {
+  display: flex;
+  justify-content: center;
+  animation: rise-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+}
+
+.journey-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: 11.5rem;
+  padding: 0.95rem 2.2rem;
+  border: 1px solid var(--btn-border);
+  border-radius: 999px;
+  background: var(--btn-fill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cream);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  cursor: pointer;
+  box-shadow:
+    0 10px 30px rgba(40, 20, 8, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.journey-btn:active {
+  transform: scale(0.97);
+}
+
+.journey-btn__label {
+  position: relative;
+  z-index: 1;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(190, 230, 255, 0.28) 42%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  animation: ripple-wave 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  mix-blend-mode: screen;
+}
+
+.journey {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255, 180, 120, 0.22), transparent 55%),
+    linear-gradient(180deg, #2a1a12 0%, #120c09 100%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s;
+  z-index: 10;
+}
+
+.journey.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.journey__inner {
+  text-align: center;
+  color: #f6e7d4;
+  max-width: 18rem;
+}
+
+.journey__eyebrow {
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  opacity: 0.75;
+  margin-bottom: 0.8rem;
+}
+
+.journey__title {
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 2.4rem;
+  letter-spacing: 0.16em;
+  margin-bottom: 1rem;
+}
+
+.journey__copy {
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  line-height: 1.8;
+  opacity: 0.8;
+  margin-bottom: 2rem;
+}
+
+.back-btn {
+  border: 1px solid rgba(246, 231, 212, 0.35);
+  background: transparent;
+  color: #f6e7d4;
+  border-radius: 999px;
+  padding: 0.75rem 1.6rem;
+  letter-spacing: 0.2em;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ink-breathe {
+  0%,
+  100% {
+    text-shadow:
+      0 1px 0 rgba(255, 236, 210, 0.35),
+      0 8px 28px rgba(80, 40, 10, 0.18),
+      0 0 40px var(--glow);
+  }
+  50% {
+    text-shadow:
+      0 1px 0 rgba(255, 236, 210, 0.45),
+      0 10px 34px rgba(80, 40, 10, 0.22),
+      0 0 54px rgba(255, 214, 170, 0.75);
+  }
+}
+
+@keyframes bg-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(0, -1.2%, 0);
+  }
+}
+
+@keyframes ripple-wave {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .landing {
+    max-width: 430px;
+    margin: 0 auto;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .bg,
+  .bg-veil {
+    left: 50%;
+    right: auto;
+    width: 430px;
+    transform: translateX(-50%);
+  }
+
+  .bg {
+    animation: none;
+    transform: translateX(-50%) scale(1.02);
+  }
+}
