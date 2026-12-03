@@ -125,6 +125,7 @@ button,
   left: min(34vw, 138px);
   width: 11rem;
   color: var(--warm-ink);
+  font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: clamp(1rem, 4.2vw, 1.18rem);
   font-weight: 400;
   line-height: 1.85;
@@ -210,6 +211,34 @@ button,
   background: #24140e;
 }
 
+.house__wall,
+.house__door {
+  transform-origin: 50% 100%;
+}
+
+.poster.is-entering .house__wall,
+.poster.is-entering .house__door {
+  animation: house-body-sway 0.9s ease-in-out both;
+}
+
+@keyframes house-body-sway {
+  0% {
+    transform: rotate(0deg) translateX(0);
+  }
+  22% {
+    transform: rotate(-4deg) translateX(-2px);
+  }
+  48% {
+    transform: rotate(3deg) translateX(2px);
+  }
+  72% {
+    transform: rotate(-1.6deg) translateX(-1px);
+  }
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+}
+
 .hill {
   position: absolute;
   z-index: 1;
@@ -263,8 +292,9 @@ button,
   border-radius: 999px;
   background: transparent;
   color: var(--cream);
-  font-family: "Klee One", "Noto Serif SC", "Songti SC", serif;
+  font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: 1.08rem;
+  font-weight: 400;
   letter-spacing: 0.24em;
   text-indent: 0.24em;
   cursor: pointer;

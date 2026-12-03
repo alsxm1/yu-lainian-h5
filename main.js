@@ -1,6 +1,7 @@
 (() => {
   const landing = document.getElementById("landing");
   const journey = document.getElementById("journey");
+  const poster = document.querySelector(".poster");
   const startBtn = document.getElementById("startBtn");
   const backBtn = document.getElementById("backBtn");
 
@@ -10,6 +11,7 @@
     if (entering) return;
     entering = true;
     startBtn.classList.add("is-spinning");
+    poster.classList.add("is-entering");
 
     window.setTimeout(() => {
       landing.classList.add("is-leaving");
@@ -25,6 +27,7 @@
     landing.classList.remove("is-leaving");
     landing.setAttribute("aria-hidden", "false");
     startBtn.classList.remove("is-spinning");
+    poster.classList.remove("is-entering");
     entering = false;
   }
 
