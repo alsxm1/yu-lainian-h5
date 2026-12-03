@@ -57,7 +57,7 @@
       journey.classList.add("is-active");
       journey.setAttribute("aria-hidden", "false");
       landing.setAttribute("aria-hidden", "true");
-    }, 1420);
+    }, 760);
   }
 
   function selectRatio(choice) {

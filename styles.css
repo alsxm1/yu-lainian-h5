@@ -21,7 +21,7 @@ body {
   overflow: hidden;
   background: #f6f3ef;
   color: var(--ink);
-  font-family: "Klee One", "ZCOOL KuaiLe", "Noto Serif SC", "Yuanti SC", serif;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -125,7 +125,7 @@ button,
   left: min(34vw, 138px);
   width: 11rem;
   color: var(--warm-ink);
-  font-family: "Klee One", "ZCOOL KuaiLe", "Noto Serif SC", "Yuanti SC", serif;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", serif;
   font-size: clamp(1rem, 4.2vw, 1.18rem);
   font-weight: 400;
   line-height: 1.85;
@@ -353,11 +353,11 @@ button,
 }
 
 .start-btn.is-spinning::before {
-  animation: start-shell-spin 0.9s linear forwards;
+  animation: start-shell-spin 0.72s linear forwards;
 }
 
 .start-btn.is-spinning span {
-  animation: start-text-fade 0.9s linear forwards;
+  animation: start-text-fade 0.72s linear forwards;
 }
 
 @keyframes start-shell-spin {
@@ -475,7 +475,7 @@ button,
   margin: 88px 0 0;
   max-width: 230px;
   color: #2b2b2b;
-  font-family: "Klee One", "ZCOOL KuaiLe", "Noto Serif SC", "Yuanti SC", system-ui, sans-serif;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", system-ui, sans-serif;
   font-size: 25px;
   font-weight: 600;
   line-height: 1.75;
@@ -664,7 +664,7 @@ button,
   z-index: 1;
   margin: 24px 0 18px;
   color: #2b2b2b;
-  font-family: "Klee One", "ZCOOL KuaiLe", "Noto Serif SC", "Yuanti SC", system-ui, sans-serif;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", system-ui, sans-serif;
   font-size: 24px;
   font-weight: 600;
   line-height: 1.6;
