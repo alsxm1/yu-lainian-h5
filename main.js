@@ -15,6 +15,7 @@
   const randomBtn = document.getElementById("randomBtn");
   const textPanel = document.getElementById("textPanel");
   const textContentInput = document.getElementById("textContentInput");
+  const fontFamilySelect = document.getElementById("fontFamilySelect");
   const fontSizeInput = document.getElementById("fontSizeInput");
   const textColorRow = document.getElementById("textColorRow");
   const bgColorRow = document.getElementById("bgColorRow");
@@ -25,19 +26,16 @@
   const enterCalendarBtn = document.getElementById("enterCalendarBtn");
 
   const colors = ["#2b2b2b", "#fff8f2", "#8d7463", "#e87b5c", "#9584a4", "#6f8066"];
-  const randomCovers = [
-    {
-      text: "把今天，寄给来年的自己",
-      bg: "radial-gradient(circle at 28% 24%, rgba(149,132,164,.72), transparent 28%), radial-gradient(circle at 78% 35%, rgba(232,123,92,.72), transparent 30%), linear-gradient(160deg, #ffe8db, #f9bd98)",
-    },
-    {
-      text: "愿这一年，慢慢发光",
-      bg: "radial-gradient(circle at 26% 76%, rgba(111,128,102,.62), transparent 30%), radial-gradient(circle at 70% 26%, rgba(249,189,152,.8), transparent 34%), linear-gradient(160deg, #fff6df, #a7cbd0)",
-    },
-    {
-      text: "收好此刻，来年再见",
-      bg: "radial-gradient(circle at 22% 26%, rgba(167,203,208,.78), transparent 31%), radial-gradient(circle at 70% 68%, rgba(232,123,92,.58), transparent 32%), linear-gradient(160deg, #ffe8db, #f4d7c7)",
-    },
+  const fontFamilies = {
+    yuanti: '"Yuanti SC", "PingFang SC", sans-serif',
+    heiti: '"PingFang SC", "Hiragino Sans GB", sans-serif',
+    songti: '"Songti SC", "Noto Serif SC", serif',
+    hand: '"ZCOOL KuaiLe", "Klee One", "Noto Serif SC", sans-serif',
+  };
+  const randomImages = [
+    "radial-gradient(circle at 28% 24%, rgba(149,132,164,.72), transparent 28%), radial-gradient(circle at 78% 35%, rgba(232,123,92,.72), transparent 30%), linear-gradient(160deg, #ffe8db, #f9bd98)",
+    "radial-gradient(circle at 26% 76%, rgba(111,128,102,.62), transparent 30%), radial-gradient(circle at 70% 26%, rgba(249,189,152,.8), transparent 34%), linear-gradient(160deg, #fff6df, #a7cbd0)",
+    "radial-gradient(circle at 22% 26%, rgba(167,203,208,.78), transparent 31%), radial-gradient(circle at 70% 68%, rgba(232,123,92,.58), transparent 32%), linear-gradient(160deg, #ffe8db, #f4d7c7)",
   ];
 
   let entering = false;
@@ -120,6 +118,7 @@
   function textStateFromElement(element) {
     return {
       text: element.dataset.text || "写给来年的一句话",
+      fontFamily: element.dataset.fontFamily || "yuanti",
       fontSize: Number(element.dataset.fontSize || 24),
       color: element.dataset.color || "#2b2b2b",
       bgColor: element.dataset.bgColor || "#ffe8db",
@@ -139,6 +138,7 @@
   function applyTextStyle(element) {
     const state = textStateFromElement(element);
     const [r, g, b] = hexToRgb(state.bgColor);
+    element.style.setProperty("--font-family", fontFamilies[state.fontFamily] || fontFamilies.yuanti);
     element.style.setProperty("--font-size", `${state.fontSize}px`);
     element.style.setProperty("--text-color", state.color);
     element.style.setProperty("--text-bg", `rgba(${r}, ${g}, ${b}, ${state.bgOpacity / 100})`);
@@ -151,6 +151,7 @@
   function syncPanel(element) {
     const state = textStateFromElement(element);
     textContentInput.value = state.text;
+    fontFamilySelect.value = state.fontFamily;
     fontSizeInput.value = state.fontSize;
     bgOpacityInput.value = state.bgOpacity;
     boldBtn.classList.toggle("is-active", state.bold);
@@ -178,6 +179,7 @@
     element.className = "cover-text";
     element.dataset.id = String(++textId);
     element.dataset.text = options.text || "写给来年的一句话";
+    element.dataset.fontFamily = options.fontFamily || "yuanti";
     element.dataset.fontSize = String(options.fontSize || 24);
     element.dataset.color = options.color || "#2b2b2b";
     element.dataset.bgColor = options.bgColor || "#ffe8db";
@@ -218,7 +220,7 @@
     element.remove();
     if (selectedText === element) {
       selectedText = null;
-      textPanel.hidden = true;
+      textContentInput.value = "";
     }
   }
 
@@ -265,7 +267,7 @@
     reader.addEventListener("load", () => {
       setCoverBackground(`url(${reader.result})`);
       setUploadMode();
-      randomBtn.textContent = "随机生成";
+      randomBtn.textContent = "随机生成图片";
       uploadBtn.disabled = false;
     });
     reader.readAsDataURL(file);
@@ -274,17 +276,22 @@
   addTextBtn.addEventListener("click", () => createTextLayer());
 
   randomBtn.addEventListener("click", () => {
-    const cover = randomCovers[Math.floor(Math.random() * randomCovers.length)];
-    setCoverBackground(cover.bg);
-    randomBtn.textContent = "重新随机";
-    uploadBtn.disabled = true;
-    uploadBtn.textContent = "图片已锁定";
-    createTextLayer({ text: cover.text, x: 50, y: 50, fontSize: 24, bold: false, bgOpacity: 0 });
+    const bg = randomImages[Math.floor(Math.random() * randomImages.length)];
+    setCoverBackground(bg);
+    randomBtn.textContent = "重新随机图片";
+    uploadBtn.disabled = false;
+    if (uploadBtn.textContent === "图片已锁定") uploadBtn.textContent = "上传图片";
   });
 
   textContentInput.addEventListener("input", () => {
     if (!selectedText) return;
     selectedText.dataset.text = textContentInput.value;
+    applyTextStyle(selectedText);
+  });
+
+  fontFamilySelect.addEventListener("change", () => {
+    if (!selectedText) return;
+    selectedText.dataset.fontFamily = fontFamilySelect.value;
     applyTextStyle(selectedText);
   });
 

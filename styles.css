@@ -736,7 +736,7 @@ button,
   border-radius: 10px;
   color: var(--text-color, #2b2b2b);
   background: var(--text-bg, rgba(255, 232, 219, 0));
-  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Serif SC", sans-serif;
+  font-family: var(--font-family, "Yuanti SC", "PingFang SC", "Hiragino Sans GB", sans-serif);
   font-size: var(--font-size, 24px);
   font-weight: var(--font-weight, 400);
   font-synthesis-weight: none;
@@ -837,7 +837,8 @@ button,
   grid-column: 1 / -1;
 }
 
-.text-control input[type="text"] {
+.text-control input[type="text"],
+.text-control select {
   width: 100%;
   border: 0;
   border-radius: 12px;
