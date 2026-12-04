@@ -53,6 +53,7 @@
       <i class="ratio-blob ratio-blob--coral" aria-hidden="true"></i>
       <i class="ratio-blob ratio-blob--peach" aria-hidden="true"></i>
       <div class="ratio-grain" aria-hidden="true"></div>
+      <div class="flow-progress" aria-hidden="true"><span style="--progress: 33%;"></span></div>
 
       <h2 class="ratio-title">为你的日历选择一个比例吧</h2>
 
@@ -78,7 +79,11 @@
       <i class="cover-blob cover-blob--peach" aria-hidden="true"></i>
       <div class="cover-grain" aria-hidden="true"></div>
 
-      <h2 class="cover-title">制作你的日历封面</h2>
+      <div class="flow-progress" aria-hidden="true"><span id="coverProgressFill" style="--progress: 66%;"></span></div>
+      <div class="cover-head">
+        <h2 class="cover-title">制作你的日历封面</h2>
+        <button type="button" class="enter-calendar" id="enterCalendarBtn" disabled>进入日历</button>
+      </div>
 
       <div class="cover-canvas-wrap">
         <div class="cover-canvas" id="coverCanvas" aria-label="日历封面画布">
@@ -95,10 +100,6 @@
       </div>
 
       <section class="text-panel" id="textPanel" hidden>
-        <label class="text-control text-control--wide">
-          <span>文字内容</span>
-          <input type="text" id="textContentInput" value="" />
-        </label>
         <label class="text-control">
           <span>字体</span>
           <select id="fontFamilySelect">
@@ -110,7 +111,7 @@
         </label>
         <label class="text-control">
           <span>字号</span>
-          <input type="range" id="fontSizeInput" min="14" max="46" value="24" />
+          <input type="range" id="fontSizeInput" min="14" max="64" value="24" />
         </label>
         <div class="text-control text-control--wide">
           <span>文字颜色</span>
@@ -130,8 +131,6 @@
           <input type="range" id="bgOpacityInput" min="0" max="100" value="0" />
         </label>
       </section>
-
-      <button type="button" class="enter-calendar" id="enterCalendarBtn" disabled>进入日历</button>
     </div>
   </section>
 

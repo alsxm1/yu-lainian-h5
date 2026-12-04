@@ -14,7 +14,6 @@
   const addTextBtn = document.getElementById("addTextBtn");
   const randomBtn = document.getElementById("randomBtn");
   const textPanel = document.getElementById("textPanel");
-  const textContentInput = document.getElementById("textContentInput");
   const fontFamilySelect = document.getElementById("fontFamilySelect");
   const fontSizeInput = document.getElementById("fontSizeInput");
   const textColorRow = document.getElementById("textColorRow");
@@ -24,6 +23,7 @@
   const italicBtn = document.getElementById("italicBtn");
   const underlineBtn = document.getElementById("underlineBtn");
   const enterCalendarBtn = document.getElementById("enterCalendarBtn");
+  const coverProgressFill = document.getElementById("coverProgressFill");
 
   const colors = ["#2b2b2b", "#fff8f2", "#8d7463", "#e87b5c", "#9584a4", "#6f8066"];
   const fontFamilies = {
@@ -139,6 +139,7 @@
   function applyTextStyle(element) {
     const state = textStateFromElement(element);
     const [r, g, b] = hexToRgb(state.bgColor);
+    const content = element.querySelector(".text-content");
     element.style.setProperty("--font-family", fontFamilies[state.fontFamily] || fontFamilies.yuanti);
     element.style.setProperty("--font-size", `${state.fontSize}px`);
     element.style.setProperty("--text-color", state.color);
@@ -146,12 +147,11 @@
     element.style.setProperty("--font-weight", state.bold ? 700 : 400);
     element.style.setProperty("--font-style", state.italic ? "italic" : "normal");
     element.style.setProperty("--text-decoration", state.underline ? "underline" : "none");
-    element.querySelector(".text-content").textContent = state.text;
+    if (content.textContent !== state.text) content.textContent = state.text;
   }
 
   function syncPanel(element) {
     const state = textStateFromElement(element);
-    textContentInput.value = state.text;
     fontFamilySelect.value = state.fontFamily;
     fontSizeInput.value = state.fontSize;
     bgOpacityInput.value = state.bgOpacity;
@@ -175,6 +175,14 @@
     syncPanel(selectedText);
   }
 
+  function clearTextSelection() {
+    if (!selectedText) return;
+    selectedText.classList.remove("is-selected");
+    selectedText = null;
+    textPanel.hidden = true;
+    if (textLayerHost.contains(document.activeElement)) document.activeElement.blur();
+  }
+
   function createTextLayer(options = {}) {
     const element = document.createElement("div");
     element.className = "cover-text";
@@ -190,15 +198,30 @@
     element.dataset.underline = String(Boolean(options.underline));
     element.style.setProperty("--x", `${options.x || 50}%`);
     element.style.setProperty("--y", `${options.y || 50}%`);
+    element.style.setProperty("--text-width", `${options.width || 72}%`);
 
     const content = document.createElement("span");
     content.className = "text-content";
+    content.contentEditable = "true";
+    content.spellcheck = false;
+    content.setAttribute("role", "textbox");
+    content.setAttribute("aria-label", "封面文字");
     element.appendChild(content);
 
     const tools = document.createElement("span");
     tools.className = "layer-tools";
     tools.innerHTML = '<button type="button" class="layer-tool" data-action="duplicate">+1</button><button type="button" class="layer-tool" data-action="delete">x</button>';
     element.appendChild(tools);
+
+    const widthHandle = document.createElement("span");
+    widthHandle.className = "layer-handle layer-handle--width";
+    widthHandle.setAttribute("aria-hidden", "true");
+    element.appendChild(widthHandle);
+
+    const scaleHandle = document.createElement("span");
+    scaleHandle.className = "layer-handle layer-handle--scale";
+    scaleHandle.setAttribute("aria-hidden", "true");
+    element.appendChild(scaleHandle);
 
     tools.addEventListener("click", (event) => {
       const action = event.target.dataset.action;
@@ -208,12 +231,19 @@
       if (action === "duplicate") duplicateTextLayer(element);
     });
 
+    widthHandle.addEventListener("pointerdown", (event) => startWidthResize(event, element));
+    scaleHandle.addEventListener("pointerdown", (event) => startScaleResize(event, element));
+    content.addEventListener("input", () => {
+      element.dataset.text = content.textContent || "";
+    });
+    content.addEventListener("focus", () => selectText(element));
     element.addEventListener("pointerdown", (event) => startTextDrag(event, element));
     element.addEventListener("click", () => selectText(element));
 
     textLayerHost.appendChild(element);
     applyTextStyle(element);
     selectText(element);
+    content.focus();
     return element;
   }
 
@@ -221,7 +251,7 @@
     element.remove();
     if (selectedText === element) {
       selectedText = null;
-      textContentInput.value = "";
+      textPanel.hidden = true;
     }
   }
 
@@ -229,11 +259,16 @@
     const state = textStateFromElement(element);
     const x = parseFloat(element.style.getPropertyValue("--x")) || 50;
     const y = parseFloat(element.style.getPropertyValue("--y")) || 50;
-    createTextLayer({ ...state, x: Math.min(x + 8, 88), y: Math.min(y + 8, 88) });
+    const width = parseFloat(element.style.getPropertyValue("--text-width")) || 72;
+    createTextLayer({ ...state, width, x: Math.min(x + 8, 88), y: Math.min(y + 8, 88) });
   }
 
   function startTextDrag(event, element) {
-    if (event.target.closest(".layer-tool")) return;
+    if (event.target.closest(".layer-tool, .layer-handle")) return;
+    if (event.target.closest(".text-content")) {
+      selectText(element);
+      return;
+    }
     selectText(element);
     const rect = coverCanvas.getBoundingClientRect();
     element.setPointerCapture(event.pointerId);
@@ -256,9 +291,73 @@
     element.addEventListener("pointercancel", up);
   }
 
+  function startWidthResize(event, element) {
+    event.preventDefault();
+    event.stopPropagation();
+    selectText(element);
+    const canvasRect = coverCanvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startWidth = element.getBoundingClientRect().width;
+    element.setPointerCapture(event.pointerId);
+
+    function move(moveEvent) {
+      const nextWidth = startWidth + moveEvent.clientX - startX;
+      const nextPercent = (nextWidth / canvasRect.width) * 100;
+      element.style.setProperty("--text-width", `${Math.min(Math.max(nextPercent, 22), 92)}%`);
+    }
+
+    function up() {
+      element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerup", up);
+      element.removeEventListener("pointercancel", up);
+    }
+
+    element.addEventListener("pointermove", move);
+    element.addEventListener("pointerup", up);
+    element.addEventListener("pointercancel", up);
+  }
+
+  function startScaleResize(event, element) {
+    event.preventDefault();
+    event.stopPropagation();
+    selectText(element);
+    const canvasRect = coverCanvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = parseFloat(element.style.getPropertyValue("--text-width")) || 72;
+    const startSize = Number(element.dataset.fontSize || 24);
+    element.setPointerCapture(event.pointerId);
+
+    function move(moveEvent) {
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      const nextSize = Math.min(Math.max(startSize + (deltaX + deltaY) / 6, 14), 64);
+      const nextWidth = Math.min(Math.max(startWidth + (deltaX / canvasRect.width) * 100, 22), 92);
+      element.dataset.fontSize = String(Math.round(nextSize));
+      element.style.setProperty("--text-width", `${nextWidth}%`);
+      applyTextStyle(element);
+      syncPanel(element);
+    }
+
+    function up() {
+      element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerup", up);
+      element.removeEventListener("pointercancel", up);
+    }
+
+    element.addEventListener("pointermove", move);
+    element.addEventListener("pointerup", up);
+    element.addEventListener("pointercancel", up);
+  }
+
   startBtn.addEventListener("click", enterJourney);
   ratioNext.addEventListener("click", showCoverEditor);
   ratioChoices.forEach((choice) => choice.addEventListener("click", () => selectRatio(choice)));
+  coverCanvas.addEventListener("pointerdown", (event) => {
+    if (event.target === coverCanvas || event.target === textLayerHost || event.target === coverPlaceholder) {
+      clearTextSelection();
+    }
+  });
 
   uploadBtn.addEventListener("click", () => imageInput.click());
   imageInput.addEventListener("change", () => {
@@ -282,12 +381,6 @@
     randomBtn.textContent = "重新随机图片";
     uploadBtn.disabled = false;
     if (uploadBtn.textContent === "图片已锁定") uploadBtn.textContent = "上传图片";
-  });
-
-  textContentInput.addEventListener("input", () => {
-    if (!selectedText) return;
-    selectedText.dataset.text = textContentInput.value;
-    applyTextStyle(selectedText);
   });
 
   fontFamilySelect.addEventListener("change", () => {
@@ -343,6 +436,7 @@
 
   enterCalendarBtn.addEventListener("click", () => {
     if (!coverReady) return;
+    coverProgressFill.style.setProperty("--progress", "100%");
     enterCalendarBtn.textContent = "进入主日历";
   });
 })();
