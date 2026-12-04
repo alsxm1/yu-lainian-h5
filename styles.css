@@ -1362,7 +1362,7 @@ button,
 }
 
 .critter--sheep {
-  bottom: 4px;
+  bottom: -4px;
   color: #16120f;
   animation: critter-patrol-a 24s linear infinite;
 }
