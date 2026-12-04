@@ -32,6 +32,7 @@
 
   const appShell = document.getElementById("appShell");
   const appStage = document.getElementById("appStage");
+  const appWalkerTrack = document.getElementById("appWalkerTrack");
   const poolPanel = document.getElementById("poolPanel");
   const calendarPanel = document.getElementById("calendarPanel");
   const minePanel = document.getElementById("minePanel");
@@ -67,19 +68,21 @@
   const dayTextHost = document.getElementById("dayTextHost");
   const dayPlaceholder = document.getElementById("dayPlaceholder");
   const dayImageTools = document.getElementById("dayImageTools");
+  const dayDateTools = document.getElementById("dayDateTools");
   const dayTextTools = document.getElementById("dayTextTools");
   const dayDrawTools = document.getElementById("dayDrawTools");
   const dayTextPanel = document.getElementById("dayTextPanel");
+  const dateStyleControl = document.getElementById("dateStyleControl");
   const dayUploadBtn = document.getElementById("dayUploadBtn");
   const dayImageInput = document.getElementById("dayImageInput");
   const dayPickPoolBtn = document.getElementById("dayPickPoolBtn");
-  const dayAddTextBtn = document.getElementById("dayAddTextBtn");
   const drawColorBatches = document.getElementById("drawColorBatches");
   const drawShadeInput = document.getElementById("drawShadeInput");
   const drawSizeInput = document.getElementById("drawSizeInput");
   const drawEraserBtn = document.getElementById("drawEraserBtn");
   const drawClearBtn = document.getElementById("drawClearBtn");
   const drawBrushButtons = Array.from(document.querySelectorAll("[data-brush]"));
+  const dateStyleButtons = Array.from(document.querySelectorAll("[data-date-style]"));
   const dayFontFamilySelect = document.getElementById("dayFontFamilySelect");
   const dayFontSizeInput = document.getElementById("dayFontSizeInput");
   const dayBoldBtn = document.getElementById("dayBoldBtn");
@@ -133,6 +136,7 @@
   let drawErasing = false;
   let drawCtx = null;
   let drawing = false;
+  let drawLastPoint = null;
   let activeTextBatchId = 1;
   let activeTextShade = 0;
   let activeBgBatchId = 3;
@@ -158,6 +162,13 @@
   function formatDateLabel(key) {
     const { y, m, d } = parseDateKey(key);
     return `${y}年${m + 1}月${d}日`;
+  }
+
+  function formatDateStyle(key, style = "cn") {
+    const { m, d } = parseDateKey(key);
+    if (style === "dot") return `${m + 1}.${d}`;
+    if (style === "slash") return `${pad(m + 1)}/${pad(d)}`;
+    return `${m + 1}月${d}日`;
   }
 
   function daysInMonth(y, m) {
@@ -493,6 +504,13 @@
     mineAssetsLine.textContent = `素材池里有 ${assets.length} 张`;
   }
 
+  function syncWalkerVisibility() {
+    const show = activeTab === "calendar" && dayPanel.hidden;
+    if (!appWalkerTrack) return;
+    appWalkerTrack.hidden = !show;
+    appWalkerTrack.setAttribute("aria-hidden", show ? "false" : "true");
+  }
+
   function showPanel(tab) {
     activeTab = tab;
     appStage.dataset.tab = tab;
@@ -504,6 +522,7 @@
     if (tab === "calendar") renderCalendar();
     if (tab === "pool") renderPool();
     if (tab === "mine") renderMine();
+    syncWalkerVisibility();
   }
 
   function markDirty() {
@@ -522,6 +541,8 @@
 
   function serializeDayTexts() {
     return Array.from(dayTextHost.querySelectorAll(".cover-text")).map((el) => ({
+      kind: el.dataset.kind || "text",
+      dateStyle: el.dataset.dateStyle || "",
       text: el.dataset.text || "",
       fontFamily: el.dataset.fontFamily || "yuanti",
       fontSize: Number(el.dataset.fontSize || 24),
@@ -634,10 +655,12 @@
     if (selectedDayText) selectedDayText.classList.remove("is-selected");
     selectedDayText = element;
     if (!element) {
+      if (dateStyleControl) dateStyleControl.hidden = true;
       dayTextPanel.hidden = true;
       return;
     }
     selectedDayText.classList.add("is-selected");
+    if (dateStyleControl) dateStyleControl.hidden = element.dataset.kind !== "date";
     const state = textStateFromElement(element);
     dayFontFamilySelect.value = state.fontFamily;
     dayFontSizeInput.value = state.fontSize;
@@ -656,10 +679,54 @@
     dayTextPanel.hidden = false;
   }
 
+  function getDateElement() {
+    return dayTextHost.querySelector('.cover-text[data-kind="date"]');
+  }
+
+  function createOrUpdateDateElement(style = "dot", { silent = false } = {}) {
+    if (!editingDate) return null;
+    let element = getDateElement();
+    const text = formatDateStyle(editingDate, style);
+    if (element) {
+      element.dataset.dateStyle = style;
+      element.dataset.text = text;
+      applyTextStyle(element);
+      if (!silent) {
+        selectDayText(element);
+        markDirty();
+      }
+      return element;
+    }
+    element = createDayText({
+      kind: "date",
+      dateStyle: style,
+      text,
+      fontFamily: "klee",
+      fontSize: 22,
+      color: "#2b2b2b",
+      bgOpacity: 0,
+      bold: true,
+      x: 82,
+      y: 13,
+      width: 26,
+    }, { silent });
+    if (!silent) selectDayText(element);
+    return element;
+  }
+
+  function syncDateStyleButtons() {
+    const activeStyle = getDateElement()?.dataset.dateStyle || "dot";
+    dateStyleButtons.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.dateStyle === activeStyle);
+    });
+  }
+
   function createDayText(options = {}, { silent = false } = {}) {
     const element = document.createElement("div");
-    element.className = "cover-text";
+    element.className = "cover-text" + (options.kind === "date" ? " cover-date" : "");
     element.dataset.id = String(++dayTextId);
+    element.dataset.kind = options.kind || "text";
+    element.dataset.dateStyle = options.dateStyle || "";
     element.dataset.text = options.text || "写给来年的一句话";
     element.dataset.fontFamily = options.fontFamily || "yuanti";
     element.dataset.fontSize = String(options.fontSize || 24);
@@ -675,7 +742,7 @@
 
     const content = document.createElement("span");
     content.className = "text-content";
-    content.contentEditable = "true";
+    content.contentEditable = element.dataset.kind === "date" ? "false" : "true";
     content.spellcheck = false;
     element.appendChild(content);
 
@@ -694,6 +761,7 @@
     });
 
     content.addEventListener("input", () => {
+      if (element.dataset.kind === "date") return;
       element.dataset.text = content.textContent || "";
       markDirty();
     });
@@ -782,15 +850,32 @@
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.mode === mode);
     });
-    dayPlaceholder.classList.toggle("is-tools-hidden", mode !== "image");
-    dayTextTools.hidden = mode !== "text";
+    dayPlaceholder.classList.toggle("is-tools-hidden", mode !== "date");
+    dayDateTools.hidden = true;
+    dayTextTools.hidden = true;
     dayDrawTools.hidden = mode !== "draw";
     dayCanvas.classList.toggle("is-drawing", mode === "draw");
-    if (mode !== "text") {
+    dayCanvas.classList.toggle("is-texting", mode === "text");
+    if (mode === "date") {
+      const dateElement = createOrUpdateDateElement(getDateElement()?.dataset.dateStyle || "dot", { silent: true });
+      selectDayText(dateElement);
+      syncDateStyleButtons();
+    } else if (mode === "draw") {
       selectDayText(null);
       dayTextPanel.hidden = true;
     }
     dayTextHost.classList.toggle("is-locked", mode === "draw");
+  }
+
+  function addTextAtPoint(clientX, clientY) {
+    const rect = dayCanvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    setDayMode("text");
+    createDayText({
+      x: Math.min(Math.max(x, 12), 88),
+      y: Math.min(Math.max(y, 12), 88),
+    });
   }
 
   async function openDayEditor(key) {
@@ -800,12 +885,12 @@
     poolPanel.hidden = true;
     calendarPanel.hidden = true;
     minePanel.hidden = true;
+    syncWalkerVisibility();
     dayTitle.textContent = formatDateLabel(key);
     setRatioClass(dayCanvas);
     dayTextHost.replaceChildren();
     selectedDayText = null;
     dayTextPanel.hidden = true;
-    setDayMode("image");
 
     const day = daysMap[key];
     dayImageDataUrl = day?.imageDataUrl || null;
@@ -826,7 +911,8 @@
     }
 
     (day?.texts || []).forEach((text) => createDayText(text, { silent: true }));
-    selectDayText(null);
+    if (!getDateElement()) createOrUpdateDateElement("dot", { silent: true });
+    setDayMode("date");
     dayDirty = false;
     window.requestAnimationFrame(() => {
       loadDrawing(day?.drawingDataUrl || null);
@@ -1206,7 +1292,7 @@
   clearAllBtn.addEventListener("click", () => {
     openModal({
       title: "清空全部数据",
-      bodyHtml: "<p>会清除封面、比例、日历与素材池，并回到首页启程。此操作不可恢复。</p>",
+      bodyHtml: "<p>此操作不可恢复。</p>",
       actions: [
         { label: "取消", className: "ghost-btn" },
         {
@@ -1238,12 +1324,13 @@
     setDayImage(dataUrl, null);
   });
   dayPickPoolBtn.addEventListener("click", openPoolPicker);
-  poolPickClose.addEventListener("click", () => {
+  function closePoolPicker() {
     poolPickSheet.hidden = true;
-  });
-  poolPickCancel.addEventListener("click", () => {
-    poolPickSheet.hidden = true;
-  });
+  }
+
+  poolPickClose.addEventListener("click", closePoolPicker);
+  poolPickCancel.addEventListener("click", closePoolPicker);
+  document.getElementById("poolPickBackdrop")?.addEventListener("click", closePoolPicker);
   poolPickConfirm.addEventListener("click", async () => {
     if (!poolPickSelectedId) return;
     const asset = await YuStorage.getAsset(poolPickSelectedId);
@@ -1252,7 +1339,45 @@
     setDayImage(asset.dataUrl, asset.id);
   });
 
-  dayAddTextBtn.addEventListener("click", () => createDayText());
+  let canvasTapStart = null;
+  dayCanvas.addEventListener("pointerdown", (event) => {
+    if (dayMode === "draw") return;
+    if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
+    if (dayImage.hidden && dayMode === "date") return;
+    canvasTapStart = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  });
+  dayCanvas.addEventListener("pointermove", (event) => {
+    if (!canvasTapStart || canvasTapStart.id !== event.pointerId) return;
+    if (Math.abs(event.clientX - canvasTapStart.x) > 10 || Math.abs(event.clientY - canvasTapStart.y) > 10) {
+      canvasTapStart.moved = true;
+    }
+  });
+  const endCanvasTap = (event) => {
+    if (!canvasTapStart || canvasTapStart.id !== event.pointerId) return;
+    const start = canvasTapStart;
+    canvasTapStart = null;
+    if (start.moved) return;
+    if (dayMode === "draw") return;
+    if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
+    if (dayImage.hidden && !dayPlaceholder.classList.contains("is-hidden") && dayMode === "date") return;
+    if (dayMode === "date") {
+      const el = createOrUpdateDateElement(getDateElement()?.dataset.dateStyle || "cn");
+      if (el) {
+        const rect = dayCanvas.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 100;
+        const y = ((event.clientY - rect.top) / rect.height) * 100;
+        el.style.setProperty("--x", `${Math.min(Math.max(x, 12), 88)}%`);
+        el.style.setProperty("--y", `${Math.min(Math.max(y, 12), 88)}%`);
+        markDirty();
+      }
+      return;
+    }
+    addTextAtPoint(event.clientX, event.clientY);
+  };
+  dayCanvas.addEventListener("pointerup", endCanvasTap);
+  dayCanvas.addEventListener("pointercancel", () => {
+    canvasTapStart = null;
+  });
 
   dayFontFamilySelect.addEventListener("change", () => {
     if (!selectedDayText) return;
@@ -1323,6 +1448,12 @@
       syncDrawModeButtons();
     });
   });
+  dateStyleButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      createOrUpdateDateElement(btn.dataset.dateStyle || "cn");
+      syncDateStyleButtons();
+    });
+  });
   drawEraserBtn.addEventListener("click", () => {
     drawErasing = true;
     syncDrawModeButtons();
@@ -1333,42 +1464,118 @@
     markDirty();
   });
 
+  function drawTexturedSegment(from, to, baseSize, color) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const steps = Math.max(1, Math.ceil(distance / 5));
+    drawCtx.globalCompositeOperation = "source-over";
+    drawCtx.strokeStyle = color;
+    drawCtx.fillStyle = color;
+
+    if (drawBrush === "pen") {
+      drawCtx.globalAlpha = 0.96;
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      drawCtx.lineWidth = baseSize * 0.82;
+      drawCtx.beginPath();
+      drawCtx.moveTo(from.x, from.y);
+      drawCtx.lineTo(to.x, to.y);
+      drawCtx.stroke();
+      return;
+    }
+
+    if (drawBrush === "brush") {
+      drawCtx.globalAlpha = 0.78;
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      drawCtx.lineWidth = baseSize * (1.55 + Math.min(distance, 18) / 42);
+      drawCtx.beginPath();
+      drawCtx.moveTo(from.x, from.y);
+      drawCtx.lineTo(to.x, to.y);
+      drawCtx.stroke();
+      drawCtx.globalAlpha = 0.28;
+      drawCtx.lineWidth = Math.max(1, baseSize * 0.34);
+      drawCtx.beginPath();
+      drawCtx.moveTo(from.x + 1.4, from.y - 0.8);
+      drawCtx.lineTo(to.x + 1.4, to.y - 0.8);
+      drawCtx.stroke();
+      return;
+    }
+
+    if (drawBrush === "oil") {
+      drawCtx.globalAlpha = 0.86;
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      drawCtx.lineWidth = baseSize * 1.18;
+      drawCtx.beginPath();
+      drawCtx.moveTo(from.x, from.y);
+      drawCtx.lineTo(to.x, to.y);
+      drawCtx.stroke();
+      drawCtx.globalAlpha = 0.38;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        const x = from.x + dx * t + (Math.random() - 0.5) * baseSize * 0.7;
+        const y = from.y + dy * t + (Math.random() - 0.5) * baseSize * 0.7;
+        drawCtx.beginPath();
+        drawCtx.arc(x, y, Math.max(1, baseSize * (0.18 + Math.random() * 0.18)), 0, Math.PI * 2);
+        drawCtx.fill();
+      }
+      return;
+    }
+
+    drawCtx.globalAlpha = 0.48;
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+    drawCtx.lineWidth = baseSize * 0.58;
+    drawCtx.beginPath();
+    drawCtx.moveTo(from.x, from.y);
+    drawCtx.lineTo(to.x, to.y);
+    drawCtx.stroke();
+    drawCtx.globalAlpha = 0.2;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const x = from.x + dx * t + (Math.random() - 0.5) * baseSize;
+      const y = from.y + dy * t + (Math.random() - 0.5) * baseSize;
+      drawCtx.fillRect(x, y, 1, 1);
+    }
+  }
+
   dayDrawCanvas.addEventListener("pointerdown", (event) => {
     if (dayMode !== "draw" || !drawCtx) return;
     drawing = true;
     dayDrawCanvas.setPointerCapture(event.pointerId);
     const rect = dayDrawCanvas.getBoundingClientRect();
+    drawLastPoint = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     drawCtx.beginPath();
-    drawCtx.moveTo(event.clientX - rect.left, event.clientY - rect.top);
+    drawCtx.moveTo(drawLastPoint.x, drawLastPoint.y);
   });
   dayDrawCanvas.addEventListener("pointermove", (event) => {
     if (!drawing || !drawCtx) return;
     const rect = dayDrawCanvas.getBoundingClientRect();
     const baseSize = Number(drawSizeInput.value) || 8;
-    const brushSize = {
-      pencil: baseSize * 0.72,
-      brush: baseSize * 1.35,
-      pen: baseSize * 0.9,
-      oil: baseSize * 1.1,
-    }[drawBrush] || baseSize;
-    drawCtx.lineWidth = drawErasing ? baseSize * 1.4 : brushSize;
-    drawCtx.globalAlpha = drawErasing ? 1 : ({ pencil: 0.55, brush: 0.78, pen: 0.95, oil: 0.88 }[drawBrush] || 0.9);
+    const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    if (!drawLastPoint) drawLastPoint = point;
     if (drawErasing) {
       drawCtx.globalCompositeOperation = "destination-out";
+      drawCtx.globalAlpha = 1;
       drawCtx.strokeStyle = "rgba(0,0,0,1)";
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      drawCtx.lineWidth = baseSize * 1.4;
+      drawCtx.beginPath();
+      drawCtx.moveTo(drawLastPoint.x, drawLastPoint.y);
+      drawCtx.lineTo(point.x, point.y);
+      drawCtx.stroke();
     } else {
-      drawCtx.globalCompositeOperation = "source-over";
-      drawCtx.strokeStyle = colorFromBatchShade(drawBatchId, drawShade);
-      drawCtx.lineCap = drawBrush === "pen" ? "butt" : "round";
+      drawTexturedSegment(drawLastPoint, point, baseSize, colorFromBatchShade(drawBatchId, drawShade));
     }
-    drawCtx.lineTo(event.clientX - rect.left, event.clientY - rect.top);
-    drawCtx.stroke();
-    drawCtx.beginPath();
-    drawCtx.moveTo(event.clientX - rect.left, event.clientY - rect.top);
+    drawLastPoint = point;
     markDirty();
   });
   const endDraw = () => {
     drawing = false;
+    drawLastPoint = null;
     if (drawCtx) {
       drawCtx.globalCompositeOperation = "source-over";
       drawCtx.globalAlpha = 1;
@@ -1379,18 +1586,22 @@
   dayDrawCanvas.addEventListener("pointercancel", endDraw);
 
   dayImage.addEventListener("pointerdown", (event) => {
-    if (dayMode !== "image" || dayImage.hidden) return;
+    if (dayMode !== "date" || dayImage.hidden) return;
     event.preventDefault();
     const rect = dayCanvas.getBoundingClientRect();
     const startX = event.clientX;
     const startY = event.clientY;
     const start = { ...dayCoverPos };
+    let moved = false;
     const move = (moveEvent) => {
-      const dx = ((moveEvent.clientX - startX) / rect.width) * 100;
-      const dy = ((moveEvent.clientY - startY) / rect.height) * 100;
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+      if (!moved) return;
+      if (canvasTapStart) canvasTapStart.moved = true;
       dayCoverPos = {
-        x: Math.min(Math.max(start.x - dx, 0), 100),
-        y: Math.min(Math.max(start.y - dy, 0), 100),
+        x: Math.min(Math.max(start.x - (dx / rect.width) * 100, 0), 100),
+        y: Math.min(Math.max(start.y - (dy / rect.height) * 100, 0), 100),
       };
       dayImage.style.setProperty("--cover-x", `${dayCoverPos.x}%`);
       dayImage.style.setProperty("--cover-y", `${dayCoverPos.y}%`);

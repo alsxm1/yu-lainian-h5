@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Klee+One:wght@400;600&family=Lora:wght@400;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&family=Playfair+Display:wght@400;600&family=Quicksand:wght@400;600&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="040529aa-621f-499d-bd0d-5910d1ca6231"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261204-1304" />
+  <link rel="stylesheet" href="./styles.css?v=20261204-1418" />
 </head>
 <body>
   <main class="landing" id="landing">
@@ -159,7 +159,56 @@
   </section>
 
   <section class="app-shell" id="appShell" aria-hidden="true">
-    <div class="app-stage" id="appStage" data-tab="calendar">
+    <div class="app-frame" id="appFrame">
+      <div class="app-scape" aria-hidden="true">
+        <div class="paper-grain"></div>
+        <div class="hill hill-1"></div>
+        <div class="hill hill-2"></div>
+        <div class="mesh app-mesh"></div>
+      </div>
+      <div class="app-sheep-track" id="appWalkerTrack" hidden aria-hidden="true">
+        <div class="critter critter--sheep" data-lane="low">
+          <svg viewBox="0 0 142 92" aria-hidden="true">
+            <ellipse class="sheep-shadow" cx="64" cy="83" rx="54" ry="5" />
+            <g class="sheep-body">
+              <path class="sheep-wool-base" d="M19 57c0-27 27-44 65-43 31 1 50 14 50 33 0 22-25 35-65 35-32 0-50-8-50-25Z" />
+              <circle class="sheep-wool" cx="19" cy="52" r="16" />
+              <circle class="sheep-wool" cx="29" cy="34" r="18" />
+              <circle class="sheep-wool" cx="48" cy="24" r="17" />
+              <circle class="sheep-wool" cx="68" cy="21" r="18" />
+              <circle class="sheep-wool" cx="88" cy="23" r="17" />
+              <circle class="sheep-wool" cx="105" cy="32" r="17" />
+              <circle class="sheep-wool" cx="112" cy="50" r="17" />
+              <circle class="sheep-wool" cx="98" cy="66" r="18" />
+              <circle class="sheep-wool" cx="76" cy="72" r="17" />
+              <circle class="sheep-wool" cx="55" cy="72" r="17" />
+              <circle class="sheep-wool" cx="36" cy="68" r="16" />
+              <circle class="sheep-wool-light" cx="44" cy="34" r="16" />
+              <circle class="sheep-wool-light" cx="76" cy="31" r="17" />
+              <circle class="sheep-wool-shadow" cx="101" cy="49" r="15" />
+            </g>
+            <g class="sheep-legs">
+              <path class="sheep-leg leg-a" d="M24 72 16 89" />
+              <path class="sheep-leg leg-b" d="M47 73 42 90" />
+              <path class="sheep-leg leg-a" d="M87 72 82 90" />
+              <path class="sheep-leg leg-b" d="M111 69 106 88" />
+            </g>
+            <g class="sheep-head">
+              <ellipse class="sheep-ear" cx="112" cy="18" rx="9" ry="4" transform="rotate(-26 112 18)" />
+              <ellipse class="sheep-ear" cx="119" cy="28" rx="10" ry="4.5" transform="rotate(-15 119 28)" />
+              <ellipse class="sheep-face" cx="122" cy="43" rx="18" ry="22" transform="rotate(-8 122 43)" />
+              <circle class="sheep-eye" cx="128" cy="38" r="1.8" />
+              <circle class="sheep-eye-shine" cx="128.6" cy="37.4" r="0.55" />
+              <circle class="sheep-top-wool" cx="112" cy="15" r="6" />
+              <circle class="sheep-top-wool" cx="120" cy="12" r="7" />
+              <circle class="sheep-top-wool" cx="128" cy="14" r="6" />
+              <circle class="sheep-top-wool" cx="118" cy="19" r="7" />
+              <circle class="sheep-top-wool" cx="127" cy="20" r="6" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="app-stage" id="appStage" data-tab="calendar">
       <section class="app-panel pool-panel" id="poolPanel" aria-label="素材池" hidden>
         <header class="panel-head">
           <h2 class="panel-title">素材池</h2>
@@ -220,20 +269,19 @@
         </header>
         <div class="mine-card">
           <div class="mine-cat" aria-hidden="true">
-            <svg viewBox="0 0 150 82" fill="none">
-              <path d="M18 68h114" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-              <path d="M42 68c0-24 13-40 33-40s34 16 34 40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-              <path d="M55 34 49 10 69 27M93 27l20-17-7 24" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M65 47v7M87 47v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-              <path d="M72 59c4 3 9 3 13 0" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M33 68c0-10 3-18 10-20 3 5 4 12 3 20M112 61c7 1 13 4 17 7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <svg viewBox="0 0 150 110" fill="none">
+              <path d="M26 57 75 18l49 39" fill="rgba(154, 85, 62, 0.9)" />
+              <path d="M38 56h74v45H38z" fill="rgba(255, 245, 220, 0.92)" />
+              <path d="M80 69h21v32H80z" fill="rgba(39, 23, 16, 0.9)" />
+              <path d="M26 57 75 18l49 39" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M38 56h74v45H38z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M80 69h21v32H80z" stroke="currentColor" stroke-width="4" />
             </svg>
           </div>
           <p class="mine-line" id="mineDaysLine">已经攒下 0 天给来年</p>
           <p class="mine-sub" id="mineAssetsLine">素材池里有 0 张</p>
         </div>
         <button type="button" class="danger-block-btn" id="clearAllBtn">清空全部数据</button>
-        <p class="panel-hint">会清除封面、比例、日历与素材池，并回到首页</p>
       </section>
 
       <section class="app-panel day-panel" id="dayPanel" aria-label="日历编辑" hidden>
@@ -250,7 +298,6 @@
             <div class="text-layer-host" id="dayTextHost"></div>
             <div class="day-placeholder" id="dayPlaceholder">
               <div class="day-placeholder-card">
-                <p>上传一张图，或从素材池选择</p>
                 <div class="placeholder-actions" id="dayImageTools">
                   <button type="button" class="cover-action" id="dayUploadBtn">上传图片</button>
                   <input type="file" id="dayImageInput" accept="image/*" hidden />
@@ -260,113 +307,123 @@
             </div>
           </div>
         </div>
-        <div class="day-modes" role="tablist" aria-label="编辑模式">
-          <button type="button" class="mode-btn is-active" data-mode="image" role="tab">图片</button>
-          <button type="button" class="mode-btn" data-mode="text" role="tab">写字</button>
-          <button type="button" class="mode-btn" data-mode="draw" role="tab">绘画</button>
-        </div>
-        <div class="day-tools" id="dayTextTools" hidden>
-          <button type="button" class="cover-action" id="dayAddTextBtn">添加文字</button>
-        </div>
-        <div class="day-tools day-draw-tools" id="dayDrawTools" hidden>
-          <div class="draw-row">
-            <span>颜色</span>
-            <div class="color-batch-bar" id="drawColorBatches" role="tablist" aria-label="画笔色系"></div>
-            <label class="color-shade-control">
-              <span class="visually-hidden">画笔深浅</span>
-              <input type="range" id="drawShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="2" />
-            </label>
+        <div class="day-editor-dock">
+          <div class="day-modes" role="tablist" aria-label="编辑模式">
+            <button type="button" class="mode-btn is-active" data-mode="date" role="tab">日期</button>
+            <button type="button" class="mode-btn" data-mode="text" role="tab">写字</button>
+            <button type="button" class="mode-btn" data-mode="draw" role="tab">绘画</button>
           </div>
-          <label class="text-control text-control--wide">
-            <span>粗细</span>
-            <input type="range" id="drawSizeInput" min="2" max="28" value="8" />
-          </label>
-          <div class="draw-row">
-            <span>笔刷</span>
-            <div class="draw-brushes">
-              <button type="button" class="style-toggle is-active" data-brush="pencil">铅笔</button>
-              <button type="button" class="style-toggle" data-brush="brush">毛笔</button>
-              <button type="button" class="style-toggle" data-brush="pen">钢笔</button>
-              <button type="button" class="style-toggle" data-brush="oil">油笔</button>
+          <div class="day-tools day-date-tools" id="dayDateTools" hidden></div>
+          <div class="day-tools" id="dayTextTools" hidden></div>
+          <div class="day-tools day-draw-tools" id="dayDrawTools" hidden>
+            <div class="draw-row">
+              <span>颜色</span>
+              <div class="color-batch-bar" id="drawColorBatches" role="tablist" aria-label="画笔色系"></div>
+              <label class="color-shade-control">
+                <span class="visually-hidden">画笔深浅</span>
+                <input type="range" id="drawShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="2" />
+              </label>
+            </div>
+            <label class="text-control text-control--wide">
+              <span>粗细</span>
+              <input type="range" id="drawSizeInput" min="2" max="28" value="8" />
+            </label>
+            <div class="draw-row">
+              <span>笔刷</span>
+              <div class="draw-brushes">
+                <button type="button" class="style-toggle is-active" data-brush="pencil">铅笔</button>
+                <button type="button" class="style-toggle" data-brush="brush">毛笔</button>
+                <button type="button" class="style-toggle" data-brush="pen">钢笔</button>
+                <button type="button" class="style-toggle" data-brush="oil">油笔</button>
+              </div>
+            </div>
+            <div class="draw-actions">
+              <button type="button" class="style-toggle" id="drawEraserBtn">橡皮</button>
+              <button type="button" class="ghost-btn" id="drawClearBtn">清空笔迹</button>
             </div>
           </div>
-          <div class="draw-actions">
-            <button type="button" class="style-toggle" id="drawEraserBtn">橡皮</button>
-            <button type="button" class="ghost-btn" id="drawClearBtn">清空笔迹</button>
-          </div>
-        </div>
-        <section class="text-panel" id="dayTextPanel" hidden>
-          <label class="text-control">
-            <span>字体</span>
-            <select id="dayFontFamilySelect">
-              <option value="yuanti">圆体</option>
-              <option value="heiti">黑体</option>
-              <option value="songti">宋体</option>
-              <option value="hand">手写体</option>
-              <option value="brush">毛笔手写</option>
-              <option value="klee">日系手账</option>
-              <option value="enSerif">English Serif</option>
-              <option value="enElegant">English Elegant</option>
-              <option value="enRound">English Rounded</option>
-              <option value="enHand">English Handwriting</option>
-            </select>
-          </label>
-          <label class="text-control">
-            <span>字号</span>
-            <input type="range" id="dayFontSizeInput" min="14" max="64" value="24" />
-          </label>
-          <div class="text-control text-control--style">
-            <span>文字样式</span>
-            <div class="text-toggle-row">
-              <button type="button" class="style-toggle" id="dayBoldBtn">B</button>
-              <button type="button" class="style-toggle" id="dayItalicBtn">I</button>
-              <button type="button" class="style-toggle" id="dayUnderlineBtn">U</button>
+          <section class="text-panel" id="dayTextPanel" hidden>
+            <div class="text-control text-control--wide date-style-control" id="dateStyleControl" hidden>
+              <span>日期样式</span>
+              <div class="date-style-row">
+                <button type="button" class="style-toggle" data-date-style="dot">1.1</button>
+                <button type="button" class="style-toggle" data-date-style="slash">01/01</button>
+                <button type="button" class="style-toggle" data-date-style="cn">1月1日</button>
+              </div>
             </div>
-          </div>
-          <div class="text-control text-control--wide">
-            <span>文字颜色</span>
-            <div class="color-batch-bar" id="dayTextColorBatches" role="tablist" aria-label="文字色系"></div>
-            <label class="color-shade-control">
-              <span class="visually-hidden">文字深浅</span>
-              <input type="range" id="dayTextShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="0" />
+            <label class="text-control">
+              <span>字体</span>
+              <select id="dayFontFamilySelect">
+                <option value="yuanti">圆体</option>
+                <option value="heiti">黑体</option>
+                <option value="songti">宋体</option>
+                <option value="hand">手写体</option>
+                <option value="brush">毛笔手写</option>
+                <option value="klee">日系手账</option>
+                <option value="enSerif">English Serif</option>
+                <option value="enElegant">English Elegant</option>
+                <option value="enRound">English Rounded</option>
+                <option value="enHand">English Handwriting</option>
+              </select>
             </label>
-          </div>
-          <div class="text-control text-control--wide">
-            <span>背景色</span>
-            <div class="color-batch-bar" id="dayBgColorBatches" role="tablist" aria-label="背景色系"></div>
-            <label class="color-shade-control">
-              <span class="visually-hidden">背景深浅</span>
-              <input type="range" id="dayBgShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="4" />
+            <label class="text-control">
+              <span>字号</span>
+              <input type="range" id="dayFontSizeInput" min="14" max="64" value="24" />
             </label>
-          </div>
-          <label class="text-control text-control--wide">
-            <span>背景透明度</span>
-            <input type="range" id="dayBgOpacityInput" min="0" max="100" value="0" />
-          </label>
-        </section>
+            <div class="text-control text-control--style">
+              <span>文字样式</span>
+              <div class="text-toggle-row">
+                <button type="button" class="style-toggle" id="dayBoldBtn">B</button>
+                <button type="button" class="style-toggle" id="dayItalicBtn">I</button>
+                <button type="button" class="style-toggle" id="dayUnderlineBtn">U</button>
+              </div>
+            </div>
+            <div class="text-control text-control--wide">
+              <span>文字颜色</span>
+              <div class="color-batch-bar" id="dayTextColorBatches" role="tablist" aria-label="文字色系"></div>
+              <label class="color-shade-control">
+                <span class="visually-hidden">文字深浅</span>
+                <input type="range" id="dayTextShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="0" />
+              </label>
+            </div>
+            <div class="text-control text-control--wide">
+              <span>背景色</span>
+              <div class="color-batch-bar" id="dayBgColorBatches" role="tablist" aria-label="背景色系"></div>
+              <label class="color-shade-control">
+                <span class="visually-hidden">背景深浅</span>
+                <input type="range" id="dayBgShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="4" />
+              </label>
+            </div>
+            <label class="text-control text-control--wide">
+              <span>背景透明度</span>
+              <input type="range" id="dayBgOpacityInput" min="0" max="100" value="0" />
+            </label>
+          </section>
+        </div>
       </section>
-    </div>
+      </div>
 
-    <nav class="tab-bar" aria-label="主导航">
-      <button type="button" class="tab-btn" data-tab="pool">
-        <span class="tab-icon tab-icon--pool" aria-hidden="true">
-          <svg viewBox="0 0 32 28"><path class="folder-back" d="M2 8h10l2 3h16v14H2z"/><path class="folder-front" d="M2 12h28v13H2z"/></svg>
-        </span>
-        <span class="tab-label">素材池</span>
-      </button>
-      <button type="button" class="tab-btn is-active" data-tab="calendar">
-        <span class="tab-icon tab-icon--cal" aria-hidden="true">
-          <svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M3 11h22M9 3v5M19 3v5"/></svg>
-        </span>
-        <span class="tab-label">日历</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="mine">
-        <span class="tab-icon tab-icon--mine" aria-hidden="true">
-          <svg viewBox="0 0 32 28"><path d="M8 22c1-8 5-13 10-13s9 5 10 13"/><path d="M12 12l-3-7 5 4M22 11l4-7-2 6"/><path d="M14 15v2M20 15v2M15 19c1 1 3 1 4 0"/></svg>
-        </span>
-        <span class="tab-label">我的</span>
-      </button>
-    </nav>
+      <nav class="tab-bar" aria-label="主导航">
+        <button type="button" class="tab-btn" data-tab="pool">
+          <span class="tab-icon tab-icon--pool" aria-hidden="true">
+            <svg viewBox="0 0 32 28"><path class="folder-back" d="M2 8h10l2 3h16v14H2z"/><path class="folder-front" d="M2 12h28v13H2z"/></svg>
+          </span>
+          <span class="tab-label">素材池</span>
+        </button>
+        <button type="button" class="tab-btn is-active" data-tab="calendar">
+          <span class="tab-icon tab-icon--cal" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M3 11h22M9 3v5M19 3v5"/></svg>
+          </span>
+          <span class="tab-label">日历</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mine">
+          <span class="tab-icon tab-icon--mine" aria-hidden="true">
+            <svg viewBox="0 0 32 28"><path d="M8 22c1-8 5-13 10-13s9 5 10 13"/><path d="M12 12l-3-7 5 4M22 11l4-7-2 6"/><path d="M14 15v2M20 15v2M15 19c1 1 3 1 4 0"/></svg>
+          </span>
+          <span class="tab-label">我的</span>
+        </button>
+      </nav>
+    </div>
   </section>
 
   <div class="modal-root" id="modalRoot" hidden>
@@ -392,11 +449,12 @@
     </div>
   </div>
 
-  <div class="picker-sheet" id="poolPickSheet" hidden>
-    <div class="picker-card picker-card--tall">
+  <div class="picker-sheet picker-sheet--center" id="poolPickSheet" hidden>
+    <div class="picker-backdrop" id="poolPickBackdrop"></div>
+    <div class="picker-card picker-card--pool">
       <div class="picker-head">
         <strong>从素材池选择</strong>
-        <button type="button" class="ghost-btn" id="poolPickClose">取消</button>
+        <button type="button" class="ghost-btn" id="poolPickClose">关闭</button>
       </div>
       <div class="pool-pick-grid" id="poolPickGrid"></div>
       <div class="modal-actions">
@@ -407,7 +465,7 @@
   </div>
 
   <script src="./storage.js?v=20261204-1304"></script>
-  <script src="./app.js?v=20261204-1304"></script>
+  <script src="./app.js?v=20261204-1418"></script>
   <script src="./main.js?v=20261204-1304"></script>
 </body>
 </html>
