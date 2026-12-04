@@ -878,6 +878,10 @@ button,
   transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.crop-confirm[hidden] {
+  display: none !important;
+}
+
 .crop-confirm.is-confirmed {
   color: #fff8f2;
   background: rgba(232, 123, 92, 0.94);
@@ -2534,6 +2538,14 @@ button,
 
 .day-image-remove[hidden] {
   display: none;
+}
+
+.day-image-confirm {
+  left: auto;
+  right: 50px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
 }
 
 .day-draw-layer {

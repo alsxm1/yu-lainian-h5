@@ -73,6 +73,7 @@
   const dayCanvas = document.getElementById("dayCanvas");
   const dayImage = document.getElementById("dayImage");
   const dayRemoveImageBtn = document.getElementById("dayRemoveImageBtn");
+  const dayImageConfirmBtn = document.getElementById("dayImageConfirmBtn");
   const dayDrawCanvas = document.getElementById("dayDrawCanvas");
   const dayTextHost = document.getElementById("dayTextHost");
   const dayPlaceholder = document.getElementById("dayPlaceholder");
@@ -138,6 +139,7 @@
   let dayAssetId = null;
   let dayImageDataUrl = null;
   let dayCoverPos = { x: 50, y: 50 };
+  let dayImageConfirmed = true;
   let daySnapshot = "";
   let drawBatchId = 3;
   let drawShade = 2;
@@ -159,6 +161,7 @@
   let minePages = [];
   let mineIndex = 0;
   let mineFlipTimer = null;
+  let dayImageConfirmTimer = null;
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -550,7 +553,7 @@
     element.dataset.kind = options.kind || "text";
     element.dataset.text = options.text || "";
     element.dataset.fontFamily = options.fontFamily || "yuanti";
-    element.dataset.fontSize = String(options.fontSize || 24);
+    element.dataset.fontSize = String(options.fontSize || 14);
     element.dataset.color = options.color || "#2b2b2b";
     element.dataset.bgColor = options.bgColor || "#e8b7a2";
     element.dataset.bgOpacity = String(options.bgOpacity || 0);
@@ -695,7 +698,7 @@
   function drawExportTexts(ctx, texts = [], width) {
     const sourceWidth = Math.max(minePage?.clientWidth || 280, 1);
     texts.forEach((text) => {
-      const fontSize = Math.max(10, Math.round((Number(text.fontSize) || 24) * (width / sourceWidth)));
+      const fontSize = Math.max(10, Math.round((Number(text.fontSize) || 14) * (width / sourceWidth)));
       const maxWidth = Math.max(width * 0.08, width * ((Number(text.width) || 72) / 100));
       const family = fontFamilies[text.fontFamily] || fontFamilies.yuanti;
       const weight = text.bold ? 700 : 400;
@@ -945,7 +948,7 @@
       dateStyle: el.dataset.dateStyle || "",
       text: el.dataset.text || "",
       fontFamily: el.dataset.fontFamily || "yuanti",
-      fontSize: Number(el.dataset.fontSize || 24),
+      fontSize: Number(el.dataset.fontSize || 14),
       color: el.dataset.color || "#2b2b2b",
       bgColor: el.dataset.bgColor || "#e8b7a2",
       bgOpacity: Number(el.dataset.bgOpacity || 0),
@@ -962,7 +965,7 @@
     return {
       text: element.dataset.text || "写给来年的一句话",
       fontFamily: element.dataset.fontFamily || "yuanti",
-      fontSize: Number(element.dataset.fontSize || 24),
+      fontSize: Number(element.dataset.fontSize || 14),
       color: element.dataset.color || "#2b2b2b",
       bgColor: element.dataset.bgColor || "#e8b7a2",
       bgOpacity: Number(element.dataset.bgOpacity || 0),
@@ -1133,7 +1136,7 @@
     element.dataset.dateStyle = options.dateStyle || "";
     element.dataset.text = options.text || "写给来年的一句话";
     element.dataset.fontFamily = options.fontFamily || "yuanti";
-    element.dataset.fontSize = String(options.fontSize || 24);
+    element.dataset.fontSize = String(options.fontSize || 14);
     element.dataset.color = options.color || "#2b2b2b";
     element.dataset.bgColor = options.bgColor || "#e8b7a2";
     element.dataset.bgOpacity = String(options.bgOpacity || 0);
@@ -1265,7 +1268,7 @@
     const startX = event.clientX;
     const startY = event.clientY;
     const startWidth = parseFloat(element.style.getPropertyValue("--text-width")) || 72;
-    const startSize = Number(element.dataset.fontSize || 24);
+    const startSize = Number(element.dataset.fontSize || 14);
     element.setPointerCapture(event.pointerId);
 
     const move = (moveEvent) => {
@@ -1296,6 +1299,14 @@
     else dayPlaceholder.classList.remove("is-hidden");
   }
 
+  function syncDayImageConfirm() {
+    if (!dayImageConfirmBtn) return;
+    dayImageConfirmBtn.hidden = !dayImageDataUrl || dayImageConfirmed;
+    dayImageConfirmBtn.disabled = false;
+    dayImageConfirmBtn.classList.remove("is-confirmed");
+    dayImageConfirmBtn.setAttribute("aria-label", "确认图片");
+  }
+
   function resizeDrawCanvas() {
     const rect = dayCanvas.getBoundingClientRect();
     const ratioScale = window.devicePixelRatio || 1;
@@ -1324,6 +1335,8 @@
     dayImageDataUrl = dataUrl;
     dayAssetId = assetId;
     dayCoverPos = { x: 50, y: 50 };
+    dayImageConfirmed = !dataUrl;
+    window.clearTimeout(dayImageConfirmTimer);
     if (dataUrl) {
       dayImage.hidden = false;
       dayRemoveImageBtn.hidden = false;
@@ -1336,6 +1349,7 @@
       dayImage.removeAttribute("src");
     }
     syncPlaceholderTools();
+    syncDayImageConfirm();
     markDirty();
   }
 
@@ -1403,6 +1417,7 @@
     dayImageDataUrl = day?.imageDataUrl || null;
     dayAssetId = day?.assetId || null;
     dayCoverPos = day?.coverPos || { x: 50, y: 50 };
+    dayImageConfirmed = Boolean(dayImageDataUrl);
     if (dayImageDataUrl) {
       dayImage.hidden = false;
       dayRemoveImageBtn.hidden = false;
@@ -1414,6 +1429,7 @@
       dayRemoveImageBtn.hidden = true;
       dayImage.removeAttribute("src");
     }
+    syncDayImageConfirm();
 
     (day?.texts || []).forEach((text) => createDayText(text, { silent: true }));
     if (!getDateElement()) createOrUpdateDateElement("dot", { silent: true });
@@ -1871,6 +1887,14 @@
   });
 
   dayUploadBtn.addEventListener("click", () => dayImageInput.click());
+  dayImageConfirmBtn.addEventListener("click", () => {
+    if (!dayImageDataUrl) return;
+    dayImageConfirmed = true;
+    dayImageConfirmBtn.disabled = true;
+    showToast("图片已固定");
+    window.clearTimeout(dayImageConfirmTimer);
+    dayImageConfirmTimer = window.setTimeout(syncDayImageConfirm, 2200);
+  });
   dayRemoveImageBtn.addEventListener("click", () => setDayImage(null, null));
   dayImageInput.addEventListener("change", async () => {
     const file = dayImageInput.files && dayImageInput.files[0];
@@ -1898,7 +1922,7 @@
   let canvasTapStart = null;
   dayCanvas.addEventListener("pointerdown", (event) => {
     if (dayMode === "draw") return;
-    if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
+    if (event.target.closest(".day-image-remove, .day-image-confirm, .cover-text, .placeholder-actions, button, input")) return;
     if (dayImage.hidden && dayMode === "date" && !dayPlaceholder.classList.contains("is-tools-hidden")) return;
     canvasTapStart = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
   });
@@ -1914,7 +1938,7 @@
     canvasTapStart = null;
     if (start.moved) return;
     if (dayMode === "draw") return;
-    if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
+    if (event.target.closest(".day-image-remove, .day-image-confirm, .cover-text, .placeholder-actions, button, input")) return;
     if (dayImage.hidden && !dayPlaceholder.classList.contains("is-hidden") && dayMode === "date") return;
     if (dayMode === "date") {
       const el = createOrUpdateDateElement(getDateElement()?.dataset.dateStyle || "dot", { silent: true });
@@ -2135,7 +2159,7 @@
   dayDrawCanvas.addEventListener("pointercancel", endDraw);
 
   dayImage.addEventListener("pointerdown", (event) => {
-    if (dayMode !== "date" || dayImage.hidden) return;
+    if (dayMode !== "date" || dayImage.hidden || dayImageConfirmed) return;
     event.preventDefault();
     const rect = dayCanvas.getBoundingClientRect();
     const startX = event.clientX;
