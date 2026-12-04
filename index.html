@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Klee+One:wght@400;600&family=Lora:wght@400;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&family=Playfair+Display:wght@400;600&family=Quicksand:wght@400;600&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="040529aa-621f-499d-bd0d-5910d1ca6231"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261204-1046" />
+  <link rel="stylesheet" href="./styles.css?v=20261204-1107" />
 </head>
 <body>
   <main class="landing" id="landing">
@@ -136,11 +136,19 @@
         </div>
         <div class="text-control text-control--wide">
           <span>文字颜色</span>
-          <div class="color-row" id="textColorRow" aria-label="文字颜色"></div>
+          <div class="color-batch-bar" id="textColorBatches" role="tablist" aria-label="文字色系"></div>
+          <label class="color-shade-control">
+            <span class="visually-hidden">文字深浅</span>
+            <input type="range" id="textShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="0" aria-label="文字深浅" />
+          </label>
         </div>
         <div class="text-control text-control--wide">
           <span>背景色</span>
-          <div class="color-row" id="bgColorRow" aria-label="背景色"></div>
+          <div class="color-batch-bar" id="bgColorBatches" role="tablist" aria-label="背景色系"></div>
+          <label class="color-shade-control">
+            <span class="visually-hidden">背景深浅</span>
+            <input type="range" id="bgShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="4" aria-label="背景深浅" />
+          </label>
         </div>
         <label class="text-control text-control--wide">
           <span>背景透明度</span>
@@ -150,6 +158,6 @@
     </div>
   </section>
 
-  <script src="./main.js?v=20261204-1046"></script>
+  <script src="./main.js?v=20261204-1107"></script>
 </body>
 </html>

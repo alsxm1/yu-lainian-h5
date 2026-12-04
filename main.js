@@ -20,8 +20,10 @@
   const textPanel = document.getElementById("textPanel");
   const fontFamilySelect = document.getElementById("fontFamilySelect");
   const fontSizeInput = document.getElementById("fontSizeInput");
-  const textColorRow = document.getElementById("textColorRow");
-  const bgColorRow = document.getElementById("bgColorRow");
+  const textColorBatches = document.getElementById("textColorBatches");
+  const textShadeInput = document.getElementById("textShadeInput");
+  const bgColorBatches = document.getElementById("bgColorBatches");
+  const bgShadeInput = document.getElementById("bgShadeInput");
   const bgOpacityInput = document.getElementById("bgOpacityInput");
   const boldBtn = document.getElementById("boldBtn");
   const italicBtn = document.getElementById("italicBtn");
@@ -31,11 +33,17 @@
   const ratioProgressFill = document.getElementById("ratioProgressFill");
   const coverProgressFill = document.getElementById("coverProgressFill");
 
-  const colors = [
-    "#2b2b2b", "#fff8f2", "#6f6258", "#8d7463", "#b89f8d",
-    "#d8c7b8", "#c99f93", "#d9aaa3", "#e8b7a2", "#e87b5c",
-    "#9584a4", "#b4a6bd", "#c6bdd0", "#7f8f88", "#9aaa92",
-    "#b7c4ad", "#788f9a", "#9db4bd", "#d6c48f", "#c4a77d",
+  const colorBatches = [
+    { id: 1, name: "雾灰暖棕", dot: "#8d7463", colors: ["#2b2b2b", "#4a4039", "#6f6258", "#8d7463", "#a8907c", "#c0a994", "#d4c1ae", "#e5d6c6", "#f2e8dc", "#fff8f2"] },
+    { id: 2, name: "豆沙粉", dot: "#c99f93", colors: ["#7a5249", "#966860", "#b07f74", "#c99f93", "#d9aaa3", "#e2b8af", "#e8c4ba", "#f0d3cb", "#f6e2db", "#fbf0eb"] },
+    { id: 3, name: "暖杏橘", dot: "#e8b7a2", colors: ["#9a5f45", "#b57558", "#c98a6d", "#d99a7d", "#e8b7a2", "#efc4b0", "#f3d0bf", "#f7dccf", "#fae8df", "#fdf3ee"] },
+    { id: 4, name: "烟灰紫", dot: "#9584a4", colors: ["#5c5168", "#70647c", "#847590", "#9584a4", "#a696b4", "#b4a6bd", "#c2b5c9", "#cfc5d5", "#dcd5e0", "#ebe7ee"] },
+    { id: 5, name: "鼠尾草绿", dot: "#9aaa92", colors: ["#4f5c52", "#667568", "#7f8f88", "#8f9f90", "#9aaa92", "#aab89f", "#b7c4ad", "#c7d1bf", "#d7dfd1", "#e8ece4"] },
+    { id: 6, name: "雾蓝灰", dot: "#9db4bd", colors: ["#4d6068", "#647880", "#788f9a", "#8ba2ab", "#9db4bd", "#adc1c8", "#bdced3", "#cddae0", "#dde7eb", "#eef3f5"] },
+    { id: 7, name: "燕麦米白", dot: "#d8c7b8", colors: ["#7a6b5c", "#948372", "#ad9a88", "#c0ad9b", "#d0bead", "#d8c7b8", "#e2d4c7", "#ebe0d5", "#f3ebe3", "#faf5f0"] },
+    { id: 8, name: "浅驼奶茶", dot: "#c4a77d", colors: ["#7a6648", "#947c58", "#ad946a", "#c0a678", "#cbb58a", "#d6c48f", "#e0d0a5", "#e9dcb8", "#f1e7cb", "#f8f1de"] },
+    { id: 9, name: "莫兰迪红", dot: "#c27d78", colors: ["#7a4542", "#955855", "#b06c68", "#c27d78", "#d08f8a", "#dba19c", "#e5b3ae", "#edc5c1", "#f4d7d4", "#fae9e7"] },
+    { id: 10, name: "青瓷灰绿", dot: "#8fa8a0", colors: ["#455853", "#5c716a", "#738a82", "#8fa8a0", "#a0b6af", "#b1c4be", "#c2d2cd", "#d3dfdb", "#e3ebe8", "#f1f5f3"] },
   ];
   const fontFamilies = {
     yuanti: '"Yuanti SC", "PingFang SC", sans-serif',
@@ -73,6 +81,10 @@
   let coverReady = false;
   let cropMode = false;
   let randomSeed = Date.now();
+  let activeTextBatchId = 1;
+  let activeBgBatchId = 3;
+  let activeTextShade = 0;
+  let activeBgShade = 4;
 
   function enterJourney() {
     if (entering) return;
@@ -224,20 +236,76 @@
     return `${photo}?v=${randomSeed}`;
   }
 
-  function createSwatches(container, onSelect) {
-    colors.forEach((color) => {
+  function getBatchById(batchId) {
+    return colorBatches.find((batch) => batch.id === batchId) || colorBatches[0];
+  }
+
+  function findColorPosition(color) {
+    const normalized = String(color || "").toLowerCase();
+    for (const batch of colorBatches) {
+      const shade = batch.colors.findIndex((item) => item.toLowerCase() === normalized);
+      if (shade >= 0) return { batchId: batch.id, shade };
+    }
+    return { batchId: colorBatches[0].id, shade: 0 };
+  }
+
+  function colorFromBatchShade(batchId, shade) {
+    const batch = getBatchById(batchId);
+    const index = Math.min(Math.max(Number(shade) || 0, 0), batch.colors.length - 1);
+    return batch.colors[index];
+  }
+
+  function shadeGradient(batchId) {
+    return `linear-gradient(90deg, ${getBatchById(batchId).colors.join(", ")})`;
+  }
+
+  function renderBatchTabs(container, activeBatchId, onSelect) {
+    container.replaceChildren();
+    colorBatches.forEach((batch) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "color-swatch";
-      button.style.setProperty("--swatch", color);
-      button.dataset.color = color;
-      button.addEventListener("click", () => {
-        Array.from(container.children).forEach((item) => item.classList.remove("is-selected"));
-        button.classList.add("is-selected");
-        onSelect(color);
-      });
+      button.className = "color-batch" + (batch.id === activeBatchId ? " is-active" : "");
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", batch.id === activeBatchId ? "true" : "false");
+      button.setAttribute("aria-label", batch.name);
+      button.dataset.batchId = String(batch.id);
+      button.style.setProperty("--batch-dot", batch.dot);
+      button.addEventListener("click", () => onSelect(batch.id));
       container.appendChild(button);
     });
+  }
+
+  function syncShadeSlider(input, batchId, shade) {
+    input.max = String(getBatchById(batchId).colors.length - 1);
+    input.value = String(shade);
+    input.style.setProperty("--shade-track", shadeGradient(batchId));
+    input.style.setProperty("--shade-thumb", colorFromBatchShade(batchId, shade));
+  }
+
+  function renderTextColorPicker() {
+    renderBatchTabs(textColorBatches, activeTextBatchId, (batchId) => {
+      activeTextBatchId = batchId;
+      const color = colorFromBatchShade(activeTextBatchId, activeTextShade);
+      if (selectedText) {
+        selectedText.dataset.color = color;
+        applyTextStyle(selectedText);
+      }
+      renderTextColorPicker();
+    });
+    syncShadeSlider(textShadeInput, activeTextBatchId, activeTextShade);
+  }
+
+  function renderBgColorPicker() {
+    renderBatchTabs(bgColorBatches, activeBgBatchId, (batchId) => {
+      activeBgBatchId = batchId;
+      const color = colorFromBatchShade(activeBgBatchId, activeBgShade);
+      if (selectedText) {
+        selectedText.dataset.bgColor = color;
+        applyTextStyle(selectedText);
+      }
+      renderBgColorPicker();
+    });
+    syncShadeSlider(bgShadeInput, activeBgBatchId, activeBgShade);
   }
 
   function textStateFromElement(element) {
@@ -246,7 +314,7 @@
       fontFamily: element.dataset.fontFamily || "yuanti",
       fontSize: Number(element.dataset.fontSize || 24),
       color: element.dataset.color || "#2b2b2b",
-      bgColor: element.dataset.bgColor || "#ffe8db",
+      bgColor: element.dataset.bgColor || "#e8b7a2",
       bgOpacity: Number(element.dataset.bgOpacity || 0),
       bold: element.dataset.bold === "true",
       italic: element.dataset.italic === "true",
@@ -288,12 +356,14 @@
     italicBtn.classList.toggle("is-active", state.italic);
     underlineBtn.classList.toggle("is-active", state.underline);
 
-    Array.from(textColorRow.children).forEach((button) => {
-      button.classList.toggle("is-selected", button.dataset.color === state.color);
-    });
-    Array.from(bgColorRow.children).forEach((button) => {
-      button.classList.toggle("is-selected", button.dataset.color === state.bgColor);
-    });
+    const textPos = findColorPosition(state.color);
+    const bgPos = findColorPosition(state.bgColor);
+    activeTextBatchId = textPos.batchId;
+    activeTextShade = textPos.shade;
+    activeBgBatchId = bgPos.batchId;
+    activeBgShade = bgPos.shade;
+    renderTextColorPicker();
+    renderBgColorPicker();
     setTextPanelVisible(true);
   }
 
@@ -319,7 +389,7 @@
     element.dataset.fontFamily = options.fontFamily || "yuanti";
     element.dataset.fontSize = String(options.fontSize || 24);
     element.dataset.color = options.color || "#2b2b2b";
-    element.dataset.bgColor = options.bgColor || "#ffe8db";
+    element.dataset.bgColor = options.bgColor || "#e8b7a2";
     element.dataset.bgOpacity = String(options.bgOpacity || 0);
     element.dataset.bold = String(Boolean(options.bold));
     element.dataset.italic = String(Boolean(options.italic));
@@ -569,17 +639,26 @@
     syncPanel(selectedText);
   });
 
-  createSwatches(textColorRow, (color) => {
+  textShadeInput.addEventListener("input", () => {
+    activeTextShade = Number(textShadeInput.value);
+    const color = colorFromBatchShade(activeTextBatchId, activeTextShade);
+    textShadeInput.style.setProperty("--shade-thumb", color);
     if (!selectedText) return;
     selectedText.dataset.color = color;
     applyTextStyle(selectedText);
   });
 
-  createSwatches(bgColorRow, (color) => {
+  bgShadeInput.addEventListener("input", () => {
+    activeBgShade = Number(bgShadeInput.value);
+    const color = colorFromBatchShade(activeBgBatchId, activeBgShade);
+    bgShadeInput.style.setProperty("--shade-thumb", color);
     if (!selectedText) return;
     selectedText.dataset.bgColor = color;
     applyTextStyle(selectedText);
   });
+
+  renderTextColorPicker();
+  renderBgColorPicker();
 
   enterCalendarBtn.addEventListener("click", () => {
     if (!coverReady) return;
