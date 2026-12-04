@@ -66,6 +66,7 @@
   const minePageFallback = document.getElementById("minePageFallback");
   const minePageLabel = document.getElementById("minePageLabel");
   const mineEditBtn = document.getElementById("mineEditBtn");
+  const mineExportBtn = document.getElementById("mineExportBtn");
   const dayBackBtn = document.getElementById("dayBackBtn");
   const dayTitle = document.getElementById("dayTitle");
   const daySaveBtn = document.getElementById("daySaveBtn");
@@ -231,6 +232,19 @@
       reader.onload = () => resolve(String(reader.result));
       reader.onerror = reject;
       reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      if (!src) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
     });
   }
 
@@ -616,6 +630,218 @@
     }
   }
 
+  function exportCanvasSize() {
+    const width = 1080;
+    return {
+      width,
+      height: ratio === "1:1" ? width : Math.round((width * 4) / 3),
+    };
+  }
+
+  function drawExportBackground(ctx, width, height, backgroundCss) {
+    ctx.fillStyle = "#f7f1ea";
+    ctx.fillRect(0, 0, width, height);
+
+    const gradientMatch = String(backgroundCss || "").match(/linear-gradient\([^)]+\)/g);
+    const baseGradient = gradientMatch?.[gradientMatch.length - 1];
+    const colors = baseGradient
+      ? Array.from(baseGradient.matchAll(/#([0-9a-fA-F]{3,8})/g)).map((match) => match[0])
+      : [];
+    if (colors.length < 2) return;
+
+    const gradient = ctx.createLinearGradient(0, 0, width * 0.2, height);
+    colors.forEach((color, index) => {
+      gradient.addColorStop(index / Math.max(colors.length - 1, 1), color);
+    });
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  async function drawCoverImage(ctx, src, coverPos, width, height) {
+    const img = await loadImage(src);
+    if (!img) return;
+    const scale = Math.max(width / img.width, height / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const pos = coverPos || { x: 50, y: 50 };
+    const x = ((pos.x ?? 50) / 100) * (width - w);
+    const y = ((pos.y ?? 50) / 100) * (height - h);
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  function wrapExportLine(ctx, text, maxWidth) {
+    const chars = Array.from(text || "");
+    const lines = [];
+    let line = "";
+    chars.forEach((char) => {
+      const next = line + char;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = char;
+      } else {
+        line = next;
+      }
+    });
+    lines.push(line);
+    return lines;
+  }
+
+  function wrapExportText(ctx, text, maxWidth) {
+    return String(text || "")
+      .split("\n")
+      .flatMap((line) => wrapExportLine(ctx, line, maxWidth));
+  }
+
+  function drawExportTexts(ctx, texts = [], width) {
+    const sourceWidth = Math.max(minePage?.clientWidth || 280, 1);
+    texts.forEach((text) => {
+      const fontSize = Math.max(10, Math.round((Number(text.fontSize) || 24) * (width / sourceWidth)));
+      const maxWidth = Math.max(width * 0.08, width * ((Number(text.width) || 72) / 100));
+      const family = fontFamilies[text.fontFamily] || fontFamilies.yuanti;
+      const weight = text.bold ? 700 : 400;
+      const style = text.italic ? "italic " : "";
+      const lineHeight = fontSize * 1.35;
+
+      ctx.save();
+      ctx.translate(((Number(text.x) || 50) / 100) * width, ((Number(text.y) || 50) / 100) * ctx.canvas.height);
+      ctx.font = `${style}${weight} ${fontSize}px ${family}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const lines = wrapExportText(ctx, text.text || "", maxWidth);
+      const lineWidths = lines.map((line) => ctx.measureText(line).width);
+      const blockWidth = Math.min(maxWidth, Math.max(...lineWidths, 0));
+      const blockHeight = Math.max(lineHeight, lines.length * lineHeight);
+      if ((Number(text.bgOpacity) || 0) > 0) {
+        const [r, g, b] = hexToRgb(text.bgColor || "#e8b7a2");
+        const padX = fontSize * 0.28;
+        const padY = fontSize * 0.22;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(Number(text.bgOpacity) || 0) / 100})`;
+        ctx.fillRect(-blockWidth / 2 - padX, -blockHeight / 2 - padY, blockWidth + padX * 2, blockHeight + padY * 2);
+      }
+
+      ctx.fillStyle = text.color || "#2b2b2b";
+      lines.forEach((line, index) => {
+        const y = (index - (lines.length - 1) / 2) * lineHeight;
+        ctx.fillText(line, 0, y, maxWidth);
+        if (text.underline) {
+          const lineWidth = Math.min(maxWidth, ctx.measureText(line).width);
+          ctx.fillRect(-lineWidth / 2, y + fontSize * 0.45, lineWidth, Math.max(1, fontSize * 0.06));
+        }
+      });
+      ctx.restore();
+    });
+  }
+
+  async function renderMinePageExport(page) {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const { width, height } = exportCanvasSize();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    if (page.type === "cover") {
+      drawExportBackground(ctx, width, height, coverData?.backgroundCss);
+      if (coverData?.imageDataUrl) await drawCoverImage(ctx, coverData.imageDataUrl, coverData.coverPos, width, height);
+      drawExportTexts(ctx, coverData?.texts || [], width);
+      if (!coverData?.imageDataUrl && !coverData?.backgroundCss && !(coverData?.texts || []).length) {
+        drawExportFallback(ctx, "还没有封面", width, height);
+      }
+    } else {
+      const day = page.day || daysMap[page.key];
+      drawExportBackground(ctx, width, height, "");
+      if (day?.imageDataUrl) await drawCoverImage(ctx, day.imageDataUrl, day.coverPos, width, height);
+      const drawing = await loadImage(day?.drawingDataUrl);
+      if (drawing) ctx.drawImage(drawing, 0, 0, width, height);
+      drawExportTexts(ctx, day?.texts || [], width);
+      if (!dayHasContent(day)) drawExportFallback(ctx, page.label, width, height);
+    }
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.92);
+    });
+  }
+
+  function drawExportFallback(ctx, text, width, height) {
+    ctx.fillStyle = "rgba(66, 47, 38, 0.48)";
+    ctx.font = `700 ${Math.round(width * 0.055)}px ${fontFamilies.klee}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, width / 2, height / 2, width * 0.72);
+  }
+
+  function exportFileName(page) {
+    if (page.type === "cover") return "yu-lainian-cover.jpg";
+    return `yu-lainian-${page.key}.jpg`;
+  }
+
+  async function createExportFile(page) {
+    const blob = await renderMinePageExport(page);
+    if (!blob) return null;
+    return new File([blob], exportFileName(page), { type: "image/jpeg" });
+  }
+
+  function downloadFile(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function shareOrDownloadFiles(files, title) {
+    if (navigator.canShare?.({ files }) && navigator.share) {
+      try {
+        await navigator.share({ title, files });
+        showToast("已打开系统保存面板");
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+    files.forEach((file, index) => {
+      window.setTimeout(() => downloadFile(file), index * 180);
+    });
+    showToast(files.length > 1 ? "图片已开始下载" : "图片已下载");
+  }
+
+  async function exportMineCurrent() {
+    const page = minePages[mineIndex] || minePages[0];
+    if (!page) return;
+    showToast("正在生成图片...");
+    const file = await createExportFile(page);
+    if (file) await shareOrDownloadFiles([file], page.label);
+  }
+
+  async function exportMineAll() {
+    const pages = minePages.length ? minePages : buildMinePages();
+    if (!pages.length) return;
+    showToast("正在生成全部图片...");
+    const files = [];
+    for (const page of pages) {
+      const file = await createExportFile(page);
+      if (file) files.push(file);
+    }
+    if (files.length) await shareOrDownloadFiles(files, "予来年日历");
+  }
+
+  function openMineExportPicker() {
+    openModal({
+      title: "导出图片",
+      bodyHtml: "<p>要导出正在预览的这一页，还是导出封面和所有已制作日期页？</p>",
+      actions: [
+        { label: "取消", className: "ghost-btn" },
+        { label: "导出当前", className: "solid-btn", onClick: exportMineCurrent },
+        { label: "导出全部", className: "solid-btn", onClick: exportMineAll },
+      ],
+    });
+  }
+
   function showMinePage(index, { animate } = {}) {
     if (!minePages.length) minePages = buildMinePages();
     const nextIndex = Math.min(Math.max(index, 0), minePages.length - 1);
@@ -855,6 +1081,10 @@
 
   function getDateElement() {
     return dayTextHost.querySelector('.cover-text[data-kind="date"]');
+  }
+
+  function getTextElement() {
+    return dayTextHost.querySelector('.cover-text[data-kind="text"]');
   }
 
   function createOrUpdateDateElement(style = "dot", { silent = false } = {}) {
@@ -1129,6 +1359,14 @@
       dayTextPanel.hidden = true;
     } else if (mode === "text") {
       if (selectedDayText?.dataset.kind === "date") selectDayText(null);
+      const textElement = selectedDayText || getTextElement();
+      if (textElement) selectDayText(textElement);
+      else {
+        if (dateStyleControl) dateStyleControl.hidden = true;
+        renderDayTextColors();
+        renderDayBgColors();
+        dayTextPanel.hidden = false;
+      }
     }
     dayTextHost.classList.toggle("is-locked", mode === "draw");
   }
@@ -1626,6 +1864,7 @@
   minePrevBtn.addEventListener("click", () => showMinePage(mineIndex - 1, { animate: true }));
   mineNextBtn.addEventListener("click", () => showMinePage(mineIndex + 1, { animate: true }));
   mineEditBtn.addEventListener("click", openMineEdit);
+  mineExportBtn.addEventListener("click", openMineExportPicker);
 
   document.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.addEventListener("click", () => setDayMode(btn.dataset.mode));

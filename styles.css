@@ -2430,9 +2430,17 @@ button,
   letter-spacing: 0.06em;
 }
 
-.mine-edit-btn {
+.mine-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mine-action-btn {
   width: 100%;
   min-height: 44px;
+  background: rgba(232, 123, 92, 0.72) !important;
+  box-shadow: none !important;
 }
 
 .mine-sub {
