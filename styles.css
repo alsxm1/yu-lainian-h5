@@ -870,11 +870,19 @@ button,
   border-radius: 999px;
   display: grid;
   place-items: center;
+  color: rgba(255, 248, 242, 0.92);
+  background: rgba(156, 148, 141, 0.78);
+  font: 700 18px/1 "Yuanti SC", "PingFang SC", sans-serif;
+  box-shadow: 0 10px 24px rgba(80, 45, 30, 0.14);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.crop-confirm.is-confirmed {
   color: #fff8f2;
   background: rgba(232, 123, 92, 0.94);
-  font: 700 18px/1 "Yuanti SC", "PingFang SC", sans-serif;
   box-shadow: 0 10px 24px rgba(80, 45, 30, 0.18);
-  cursor: pointer;
+  cursor: default;
 }
 
 .cover-drag-hint {
@@ -926,6 +934,11 @@ button,
   width: var(--text-width, auto);
   text-align: center;
   letter-spacing: 0.03em;
+}
+
+.cover-date .layer-tools {
+  left: -8px;
+  right: auto;
 }
 
 .cover-text::before {
@@ -2199,24 +2212,227 @@ button,
   border-color: #fff;
 }
 
-.mine-card {
-  position: relative;
-  padding: 28px 18px 22px;
-  border-radius: 24px;
-  background: rgba(255, 253, 248, 0.7);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
-  text-align: center;
+.mine-panel {
+  overflow: auto;
+  padding-bottom: 18px;
+}
+
+.mine-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mine-head .panel-title {
+  margin: 0;
+}
+
+.mine-head .ghost-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.mine-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
 }
 
 .mine-cat {
-  width: 120px;
-  margin: 0 auto 10px;
+  width: 54px;
+  flex: 0 0 auto;
   color: rgba(43, 33, 28, 0.78);
 }
 
 .mine-line {
-  font-size: 1.1rem;
-  letter-spacing: 0.04em;
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", serif;
+  font-weight: 400;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.mine-preview {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.mine-book {
+  position: relative;
+  perspective: 1200px;
+  padding: 14px 2px 10px;
+}
+
+.mine-page {
+  position: relative;
+  overflow: visible;
+  width: min(100%, 280px);
+  margin: 0 auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 254, 249, 0.98), rgba(255, 247, 236, 0.9));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 18px 36px rgba(87, 58, 41, 0.14);
+  transform-origin: top center;
+  transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.28, 1), opacity 0.28s ease;
+}
+
+.mine-page-bind {
+  position: absolute;
+  z-index: 5;
+  left: 16%;
+  right: 16%;
+  top: -11px;
+  height: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.mine-page-bind i {
+  display: block;
+  width: 13px;
+  height: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 5px rgba(80, 45, 30, 0.1);
+}
+
+.mine-page-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    linear-gradient(145deg, rgba(255, 254, 249, 0.98), rgba(255, 247, 236, 0.88));
+}
+
+.mine-page-sheet::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+}
+
+.mine-page.is-square {
+  aspect-ratio: 1 / 1;
+}
+
+.mine-page.is-flipping-next {
+  transform: rotateX(-16deg) translateY(-6px);
+  opacity: 0.72;
+}
+
+.mine-page.is-flipping-prev {
+  transform: rotateX(12deg) translateY(4px);
+  opacity: 0.72;
+}
+
+.mine-page-image,
+.mine-page-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cover-x, 50%) var(--cover-y, 50%);
+  pointer-events: none;
+}
+
+.mine-page-drawing {
+  object-fit: fill;
+  object-position: center;
+  z-index: 2;
+}
+
+.mine-page-texts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.mine-preview-text {
+  cursor: default;
+  pointer-events: none !important;
+}
+
+.mine-preview-text::before,
+.mine-preview-text .layer-tools,
+.mine-preview-text .layer-handle {
+  display: none !important;
+}
+
+.mine-page-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: rgba(66, 47, 38, 0.48);
+  font: 700 18px/1.4 "Klee One", "Noto Serif SC", serif;
+  letter-spacing: 0.08em;
+  text-align: center;
+  background:
+    linear-gradient(160deg, rgba(242, 214, 200, 0.55), rgba(201, 217, 217, 0.42) 54%, rgba(248, 234, 223, 0.7));
+}
+
+.mine-page-fallback[hidden] {
+  display: none !important;
+}
+
+.mine-flip-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.82);
+  color: rgba(43, 33, 28, 0.72);
+  font: 700 22px/1 "Yuanti SC", "PingFang SC", sans-serif;
+  box-shadow: 0 8px 18px rgba(80, 45, 30, 0.1);
+  cursor: pointer;
+}
+
+.mine-flip-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mine-page-label {
+  margin: 0 0 12px;
+  text-align: center;
+  color: rgba(66, 47, 38, 0.58);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.mine-edit-btn {
+  width: 100%;
+  min-height: 44px;
 }
 
 .mine-sub {
@@ -2236,15 +2452,25 @@ button,
   place-items: center;
   flex: 0 0 auto;
   margin-bottom: 8px;
+  padding: 14px 10px 8px;
 }
 
 .day-editor-dock {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 4px;
+}
+
+.day-editor-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding-bottom: 4px;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
 }
 
 .day-tools-hint {
@@ -2258,7 +2484,7 @@ button,
 .day-canvas {
   position: relative;
   width: min(72%, 250px);
-  overflow: hidden;
+  overflow: visible;
   border-radius: 22px;
   background: rgba(255, 253, 248, 0.72);
   box-shadow: 0 16px 36px rgba(80, 45, 30, 0.1);
@@ -2340,6 +2566,20 @@ button,
   text-align: center;
   font-size: 14px;
   z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.day-placeholder .placeholder-actions,
+.day-placeholder .cover-action {
+  pointer-events: auto;
+}
+
+.day-image,
+.day-draw-layer {
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .day-placeholder-card {
@@ -2350,7 +2590,7 @@ button,
 
 .placeholder-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -2363,9 +2603,9 @@ button,
 }
 
 .day-modes {
-  position: sticky;
-  top: 0;
-  z-index: 8;
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -2445,42 +2685,6 @@ button,
 .draw-brushes .style-toggle {
   position: relative;
   min-width: 54px;
-  overflow: hidden;
-}
-
-.draw-brushes .style-toggle::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 7px;
-  height: 2px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.22;
-}
-
-.draw-brushes .style-toggle[data-brush="pencil"]::after {
-  height: 1px;
-  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px);
-}
-
-.draw-brushes .style-toggle[data-brush="brush"]::after {
-  height: 4px;
-  border-radius: 60% 45% 55% 40%;
-}
-
-.draw-brushes .style-toggle[data-brush="pen"]::after {
-  height: 1.5px;
-  opacity: 0.35;
-}
-
-.draw-brushes .style-toggle[data-brush="oil"]::after {
-  height: 5px;
-  background:
-    radial-gradient(circle at 15% 50%, currentColor 0 2px, transparent 2.2px),
-    radial-gradient(circle at 42% 48%, currentColor 0 2.5px, transparent 2.7px),
-    radial-gradient(circle at 70% 50%, currentColor 0 2px, transparent 2.2px);
 }
 
 .tab-bar {
@@ -2548,8 +2752,9 @@ button,
 }
 
 .tab-label {
-  font: 700 11px/1 "Yuanti SC", "PingFang SC", sans-serif;
-  letter-spacing: 0.08em;
+  font: 600 11px/1 "PingFang SC", "Hiragino Sans GB", "Yuanti SC", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.12em;
+  font-synthesis: none;
 }
 
 .modal-root,
@@ -2846,8 +3051,7 @@ button,
 .month-board::before,
 .heat-wrap::before,
 .mini-month::before,
-.day-canvas::before,
-.mine-card::before {
+.day-canvas::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2903,7 +3107,6 @@ button,
 
 .heat-wrap,
 .mini-month,
-.mine-card,
 .day-draw-tools,
 .text-panel,
 .picker-card,
@@ -2977,18 +3180,15 @@ button,
   z-index: 2;
 }
 
-.mine-card {
-  padding-top: 34px;
-}
-
 .mine-cat {
-  width: 132px;
   color: rgba(72, 59, 52, 0.86);
 }
 
 .mine-line {
   color: rgba(38, 26, 21, 0.84);
-  font-family: "Klee One", "Noto Serif SC", serif;
+  font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", serif;
+  font-weight: 400;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .day-canvas {
@@ -3030,18 +3230,24 @@ button,
 
 .placeholder-actions {
   grid-template-columns: 1fr;
+  width: min(100%, 168px);
+  margin: 0 auto;
 }
 
 .placeholder-actions .cover-action {
   min-height: 42px;
   border-radius: 999px;
+  font-size: 13px;
+  padding: 0 14px;
+  white-space: nowrap;
 }
 
 .day-modes {
   padding: 5px;
   border-radius: 999px;
-  background: rgba(255, 250, 242, 0.48);
+  background: rgba(255, 250, 242, 0.92);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
 }
 
 .mode-btn {
@@ -3093,11 +3299,11 @@ button,
 .tab-btn.is-active {
   color: rgba(43, 31, 25, 0.9);
   background: rgba(255, 248, 238, 0.92);
-  transform: translateY(-5px) rotate(-0.5deg);
+  transform: translateY(-6px) scale(1.12);
 }
 
 .tab-btn:nth-child(2).is-active {
-  transform: translateY(-5px) rotate(0.4deg);
+  transform: translateY(-6px) scale(1.12);
 }
 
 .tab-icon svg {
@@ -3107,7 +3313,12 @@ button,
 }
 
 .tab-label {
-  font-family: "Klee One", "Yuanti SC", sans-serif;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Yuanti SC", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  font-synthesis: none;
 }
 
 .modal-backdrop {
@@ -3256,7 +3467,7 @@ button,
 .heat-wrap,
 .mini-month,
 .day-canvas,
-.mine-card,
+.mine-page,
 .day-draw-tools,
 .text-panel,
 .picker-card,
@@ -3310,7 +3521,7 @@ button,
 }
 
 .tab-btn.is-active {
-  transform: translateY(-4px) scale(1.02);
+  transform: translateY(-6px) scale(1.14);
   color: #fffaf2;
   box-shadow:
     inset 0 0 0 2px rgba(255, 255, 255, 0.66),
@@ -3318,11 +3529,11 @@ button,
 }
 
 .tab-btn[data-tab="mine"].is-active {
-  color: rgba(55, 39, 32, 0.86);
+  color: #fffaf2;
 }
 
 .tab-btn:nth-child(2).is-active {
-  transform: translateY(-4px) scale(1.02);
+  transform: translateY(-6px) scale(1.14);
 }
 
 .tab-icon--pool .folder-back,
@@ -3400,7 +3611,7 @@ button,
 .heat-wrap,
 .mini-month,
 .day-canvas,
-.mine-card,
+.mine-page,
 .day-draw-tools,
 .text-panel,
 .picker-card,
@@ -3410,6 +3621,12 @@ button,
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.72),
     0 20px 45px rgba(58, 37, 25, 0.14) !important;
+}
+
+.mine-summary {
+  background: rgba(255, 253, 248, 0.22) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
+  backdrop-filter: blur(6px);
 }
 
 .month-board {
@@ -3481,12 +3698,25 @@ button,
 .tab-btn.is-active,
 .tab-btn[data-tab="mine"].is-active,
 .tab-btn:nth-child(2).is-active {
-  background: rgba(255, 250, 242, 0.34) !important;
+  background: rgba(255, 250, 242, 0.42) !important;
   color: #fff8f2 !important;
-  transform: translateY(-3px) !important;
+  transform: translateY(-6px) scale(1.14) !important;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-    0 14px 26px rgba(18, 12, 9, 0.2) !important;
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 16px 28px rgba(18, 12, 9, 0.22) !important;
+}
+
+.tab-btn.is-active .tab-icon svg {
+  width: 30px;
+  height: 28px;
+}
+
+.tab-btn.is-active .tab-label {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Yuanti SC", "Noto Sans SC", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-synthesis: none;
 }
 
 .tab-icon--pool .folder-back,
@@ -3606,12 +3836,7 @@ button,
 }
 
 .app-mesh {
-  display: none;
-}
-
-.app-frame:has(.app-stage[data-tab="mine"]) .app-mesh {
-  display: block;
-  z-index: 2;
+  display: none !important;
 }
 
 .app-sheep-track {

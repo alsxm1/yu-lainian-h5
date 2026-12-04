@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Klee+One:wght@400;600&family=Lora:wght@400;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&family=Playfair+Display:wght@400;600&family=Quicksand:wght@400;600&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="040529aa-621f-499d-bd0d-5910d1ca6231"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261204-1418" />
+  <link rel="stylesheet" href="./styles.css?v=20261204-1425" />
 </head>
 <body>
   <main class="landing" id="landing">
@@ -264,10 +264,11 @@
       </section>
 
       <section class="app-panel mine-panel" id="minePanel" aria-label="我的" hidden>
-        <header class="panel-head">
+        <header class="panel-head mine-head">
           <h2 class="panel-title">我的</h2>
+          <button type="button" class="ghost-btn danger-btn" id="clearAllBtn">清空全部数据</button>
         </header>
-        <div class="mine-card">
+        <div class="mine-summary">
           <div class="mine-cat" aria-hidden="true">
             <svg viewBox="0 0 150 110" fill="none">
               <path d="M26 57 75 18l49 39" fill="rgba(154, 85, 62, 0.9)" />
@@ -279,9 +280,26 @@
             </svg>
           </div>
           <p class="mine-line" id="mineDaysLine">已经攒下 0 天给来年</p>
-          <p class="mine-sub" id="mineAssetsLine">素材池里有 0 张</p>
         </div>
-        <button type="button" class="danger-block-btn" id="clearAllBtn">清空全部数据</button>
+        <div class="mine-preview" id="minePreview">
+          <button type="button" class="mine-flip-btn" id="minePrevBtn" aria-label="上一页">‹</button>
+          <div class="mine-book" id="mineBook">
+            <div class="mine-page" id="minePage">
+              <div class="mine-page-bind" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="mine-page-sheet">
+                <img class="mine-page-image" id="minePageImage" alt="" hidden />
+                <img class="mine-page-drawing" id="minePageDrawing" alt="" hidden />
+                <div class="mine-page-texts text-layer-host" id="minePageTexts"></div>
+                <div class="mine-page-fallback" id="minePageFallback" hidden>还没有封面</div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="mine-flip-btn" id="mineNextBtn" aria-label="下一页">›</button>
+        </div>
+        <p class="mine-page-label" id="minePageLabel">封面</p>
+        <button type="button" class="solid-btn mine-edit-btn" id="mineEditBtn">修改封面</button>
       </section>
 
       <section class="app-panel day-panel" id="dayPanel" aria-label="日历编辑" hidden>
@@ -313,92 +331,94 @@
             <button type="button" class="mode-btn" data-mode="text" role="tab">写字</button>
             <button type="button" class="mode-btn" data-mode="draw" role="tab">绘画</button>
           </div>
-          <div class="day-tools day-date-tools" id="dayDateTools" hidden></div>
-          <div class="day-tools" id="dayTextTools" hidden></div>
-          <div class="day-tools day-draw-tools" id="dayDrawTools" hidden>
-            <div class="draw-row">
-              <span>颜色</span>
-              <div class="color-batch-bar" id="drawColorBatches" role="tablist" aria-label="画笔色系"></div>
-              <label class="color-shade-control">
-                <span class="visually-hidden">画笔深浅</span>
-                <input type="range" id="drawShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="2" />
+          <div class="day-editor-body">
+            <div class="day-tools day-date-tools" id="dayDateTools" hidden></div>
+            <div class="day-tools" id="dayTextTools" hidden></div>
+            <div class="day-tools day-draw-tools" id="dayDrawTools" hidden>
+              <div class="draw-row">
+                <span>颜色</span>
+                <div class="color-batch-bar" id="drawColorBatches" role="tablist" aria-label="画笔色系"></div>
+                <label class="color-shade-control">
+                  <span class="visually-hidden">画笔深浅</span>
+                  <input type="range" id="drawShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="2" />
+                </label>
+              </div>
+              <label class="text-control text-control--wide">
+                <span>粗细</span>
+                <input type="range" id="drawSizeInput" min="2" max="28" value="8" />
               </label>
-            </div>
-            <label class="text-control text-control--wide">
-              <span>粗细</span>
-              <input type="range" id="drawSizeInput" min="2" max="28" value="8" />
-            </label>
-            <div class="draw-row">
-              <span>笔刷</span>
-              <div class="draw-brushes">
-                <button type="button" class="style-toggle is-active" data-brush="pencil">铅笔</button>
-                <button type="button" class="style-toggle" data-brush="brush">毛笔</button>
-                <button type="button" class="style-toggle" data-brush="pen">钢笔</button>
-                <button type="button" class="style-toggle" data-brush="oil">油笔</button>
+              <div class="draw-row">
+                <span>笔刷</span>
+                <div class="draw-brushes">
+                  <button type="button" class="style-toggle is-active" data-brush="pencil">铅笔</button>
+                  <button type="button" class="style-toggle" data-brush="brush">毛笔</button>
+                  <button type="button" class="style-toggle" data-brush="pen">钢笔</button>
+                  <button type="button" class="style-toggle" data-brush="oil">油笔</button>
+                </div>
+              </div>
+              <div class="draw-actions">
+                <button type="button" class="style-toggle" id="drawEraserBtn">橡皮</button>
+                <button type="button" class="ghost-btn" id="drawClearBtn">清空笔迹</button>
               </div>
             </div>
-            <div class="draw-actions">
-              <button type="button" class="style-toggle" id="drawEraserBtn">橡皮</button>
-              <button type="button" class="ghost-btn" id="drawClearBtn">清空笔迹</button>
-            </div>
+            <section class="text-panel" id="dayTextPanel" hidden>
+              <div class="text-control text-control--wide date-style-control" id="dateStyleControl" hidden>
+                <span>日期样式</span>
+                <div class="date-style-row">
+                  <button type="button" class="style-toggle" data-date-style="dot">1.1</button>
+                  <button type="button" class="style-toggle" data-date-style="slash">01/01</button>
+                  <button type="button" class="style-toggle" data-date-style="cn">1月1日</button>
+                </div>
+              </div>
+              <label class="text-control">
+                <span>字体</span>
+                <select id="dayFontFamilySelect">
+                  <option value="yuanti">圆体</option>
+                  <option value="heiti">黑体</option>
+                  <option value="songti">宋体</option>
+                  <option value="hand">手写体</option>
+                  <option value="brush">毛笔手写</option>
+                  <option value="klee">日系手账</option>
+                  <option value="enSerif">English Serif</option>
+                  <option value="enElegant">English Elegant</option>
+                  <option value="enRound">English Rounded</option>
+                  <option value="enHand">English Handwriting</option>
+                </select>
+              </label>
+              <label class="text-control">
+                <span>字号</span>
+                <input type="range" id="dayFontSizeInput" min="14" max="64" value="24" />
+              </label>
+              <div class="text-control text-control--style">
+                <span>文字样式</span>
+                <div class="text-toggle-row">
+                  <button type="button" class="style-toggle" id="dayBoldBtn">B</button>
+                  <button type="button" class="style-toggle" id="dayItalicBtn">I</button>
+                  <button type="button" class="style-toggle" id="dayUnderlineBtn">U</button>
+                </div>
+              </div>
+              <div class="text-control text-control--wide">
+                <span>文字颜色</span>
+                <div class="color-batch-bar" id="dayTextColorBatches" role="tablist" aria-label="文字色系"></div>
+                <label class="color-shade-control">
+                  <span class="visually-hidden">文字深浅</span>
+                  <input type="range" id="dayTextShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="0" />
+                </label>
+              </div>
+              <div class="text-control text-control--wide">
+                <span>背景色</span>
+                <div class="color-batch-bar" id="dayBgColorBatches" role="tablist" aria-label="背景色系"></div>
+                <label class="color-shade-control">
+                  <span class="visually-hidden">背景深浅</span>
+                  <input type="range" id="dayBgShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="4" />
+                </label>
+              </div>
+              <label class="text-control text-control--wide">
+                <span>背景透明度</span>
+                <input type="range" id="dayBgOpacityInput" min="0" max="100" value="0" />
+              </label>
+            </section>
           </div>
-          <section class="text-panel" id="dayTextPanel" hidden>
-            <div class="text-control text-control--wide date-style-control" id="dateStyleControl" hidden>
-              <span>日期样式</span>
-              <div class="date-style-row">
-                <button type="button" class="style-toggle" data-date-style="dot">1.1</button>
-                <button type="button" class="style-toggle" data-date-style="slash">01/01</button>
-                <button type="button" class="style-toggle" data-date-style="cn">1月1日</button>
-              </div>
-            </div>
-            <label class="text-control">
-              <span>字体</span>
-              <select id="dayFontFamilySelect">
-                <option value="yuanti">圆体</option>
-                <option value="heiti">黑体</option>
-                <option value="songti">宋体</option>
-                <option value="hand">手写体</option>
-                <option value="brush">毛笔手写</option>
-                <option value="klee">日系手账</option>
-                <option value="enSerif">English Serif</option>
-                <option value="enElegant">English Elegant</option>
-                <option value="enRound">English Rounded</option>
-                <option value="enHand">English Handwriting</option>
-              </select>
-            </label>
-            <label class="text-control">
-              <span>字号</span>
-              <input type="range" id="dayFontSizeInput" min="14" max="64" value="24" />
-            </label>
-            <div class="text-control text-control--style">
-              <span>文字样式</span>
-              <div class="text-toggle-row">
-                <button type="button" class="style-toggle" id="dayBoldBtn">B</button>
-                <button type="button" class="style-toggle" id="dayItalicBtn">I</button>
-                <button type="button" class="style-toggle" id="dayUnderlineBtn">U</button>
-              </div>
-            </div>
-            <div class="text-control text-control--wide">
-              <span>文字颜色</span>
-              <div class="color-batch-bar" id="dayTextColorBatches" role="tablist" aria-label="文字色系"></div>
-              <label class="color-shade-control">
-                <span class="visually-hidden">文字深浅</span>
-                <input type="range" id="dayTextShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="0" />
-              </label>
-            </div>
-            <div class="text-control text-control--wide">
-              <span>背景色</span>
-              <div class="color-batch-bar" id="dayBgColorBatches" role="tablist" aria-label="背景色系"></div>
-              <label class="color-shade-control">
-                <span class="visually-hidden">背景深浅</span>
-                <input type="range" id="dayBgShadeInput" class="color-shade-slider" min="0" max="9" step="1" value="4" />
-              </label>
-            </div>
-            <label class="text-control text-control--wide">
-              <span>背景透明度</span>
-              <input type="range" id="dayBgOpacityInput" min="0" max="100" value="0" />
-            </label>
-          </section>
         </div>
       </section>
       </div>
@@ -464,8 +484,8 @@
     </div>
   </div>
 
-  <script src="./storage.js?v=20261204-1304"></script>
-  <script src="./app.js?v=20261204-1418"></script>
-  <script src="./main.js?v=20261204-1304"></script>
+  <script src="./storage.js?v=20261204-1425"></script>
+  <script src="./app.js?v=20261204-1425"></script>
+  <script src="./main.js?v=20261204-1425"></script>
 </body>
 </html>

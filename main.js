@@ -85,6 +85,10 @@
   let activeBgBatchId = 3;
   let activeTextShade = 0;
   let activeBgShade = 4;
+  let coverEditMode = "onboard";
+  let coverEditDone = null;
+  let coverBackgroundCss = "";
+  let restoreCoverConfirmed = false;
 
   function enterJourney() {
     if (entering) return;
@@ -129,6 +133,21 @@
   }
 
   function backToRatio() {
+    if (coverEditMode === "edit") {
+      coverPage.classList.remove("is-active");
+      coverPage.setAttribute("aria-hidden", "true");
+      const done = coverEditDone;
+      coverEditDone = null;
+      coverEditMode = "onboard";
+      resetCoverChrome();
+      const appShellEl = document.getElementById("appShell");
+      if (appShellEl) {
+        appShellEl.classList.add("is-active");
+        appShellEl.setAttribute("aria-hidden", "false");
+      }
+      if (done) done(null);
+      return;
+    }
     coverProgressFill.style.setProperty("--progress", "33%");
     coverPage.classList.remove("is-active");
     coverPage.setAttribute("aria-hidden", "true");
@@ -145,7 +164,9 @@
   function finishCoverCrop() {
     cropMode = false;
     coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
-    cropConfirmBtn.hidden = true;
+    cropConfirmBtn.hidden = false;
+    cropConfirmBtn.classList.add("is-confirmed");
+    cropConfirmBtn.setAttribute("aria-label", "已确认封面");
     coverDragHint.hidden = true;
     setCoverReady(true);
   }
@@ -154,11 +175,15 @@
     cropMode = true;
     coverCanvas.classList.add("is-cropping");
     cropConfirmBtn.hidden = false;
+    cropConfirmBtn.classList.remove("is-confirmed");
+    cropConfirmBtn.setAttribute("aria-label", "确认封面");
     coverDragHint.hidden = false;
     setCoverReady(false);
   }
 
   function setCoverPhoto(src) {
+    restoreCoverConfirmed = false;
+    coverBackgroundCss = "";
     coverCanvas.style.backgroundImage = "";
     coverImage.hidden = false;
     coverImage.style.opacity = "0";
@@ -167,6 +192,7 @@
     coverPlaceholder.textContent = "图片加载中...";
     coverPlaceholder.classList.remove("is-hidden");
     cropConfirmBtn.hidden = true;
+    cropConfirmBtn.classList.remove("is-confirmed");
     coverDragHint.hidden = true;
     coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
     setCoverReady(false);
@@ -174,16 +200,230 @@
   }
 
   function setCoverBackground(value) {
+    restoreCoverConfirmed = false;
     cropMode = false;
+    coverBackgroundCss = value || "";
     coverImage.style.opacity = "0";
     coverImage.hidden = true;
     coverImage.removeAttribute("src");
     coverCanvas.style.backgroundImage = value;
     coverPlaceholder.classList.add("is-hidden");
     cropConfirmBtn.hidden = true;
+    cropConfirmBtn.classList.remove("is-confirmed");
     coverDragHint.hidden = true;
     coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
     setCoverReady(true);
+  }
+
+  function serializeCoverTexts() {
+    return Array.from(textLayerHost.querySelectorAll(".cover-text")).map((el) => ({
+      text: el.dataset.text || "",
+      fontFamily: el.dataset.fontFamily || "yuanti",
+      fontSize: Number(el.dataset.fontSize || 24),
+      color: el.dataset.color || "#2b2b2b",
+      bgColor: el.dataset.bgColor || "#e8b7a2",
+      bgOpacity: Number(el.dataset.bgOpacity || 0),
+      bold: el.dataset.bold === "true",
+      italic: el.dataset.italic === "true",
+      underline: el.dataset.underline === "true",
+      x: parseFloat(el.style.getPropertyValue("--x")) || 50,
+      y: parseFloat(el.style.getPropertyValue("--y")) || 50,
+      width: parseFloat(el.style.getPropertyValue("--text-width")) || 72,
+    }));
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      if (!src) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function makeCoverThumb() {
+    const width = 360;
+    const height = selectedRatio === "1:1" ? 360 : Math.round((360 * 4) / 3);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f7f1ea";
+    ctx.fillRect(0, 0, width, height);
+
+    if (coverBackgroundCss) {
+      const gradientMatch = coverBackgroundCss.match(/linear-gradient\([^)]+\)/g);
+      if (gradientMatch && gradientMatch.length) {
+        const last = gradientMatch[gradientMatch.length - 1];
+        const colors = Array.from(last.matchAll(/#([0-9a-fA-F]{3,8})/g)).map((m) => m[0]);
+        if (colors.length >= 2) {
+          const gradient = ctx.createLinearGradient(0, 0, width * 0.2, height);
+          colors.forEach((color, index) => {
+            gradient.addColorStop(index / Math.max(colors.length - 1, 1), color);
+          });
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+    }
+
+    if (!coverImage.hidden && coverImage.getAttribute("src")) {
+      const img = await loadImage(coverImage.currentSrc || coverImage.src);
+      if (img) {
+        const scale = Math.max(width / img.width, height / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const pos = getCoverPosition();
+        const x = (pos.x / 100) * (width - w);
+        const y = (pos.y / 100) * (height - h);
+        ctx.drawImage(img, x, y, w, h);
+      }
+    }
+
+    serializeCoverTexts().forEach((text) => {
+      const fontSize = Math.max(10, Math.round(text.fontSize * (width / Math.max(coverCanvas.clientWidth || 280, 1))));
+      ctx.save();
+      ctx.translate((text.x / 100) * width, (text.y / 100) * height);
+      ctx.font = `${text.italic ? "italic " : ""}${text.bold ? 700 : 400} ${fontSize}px ${fontFamilies[text.fontFamily] || fontFamilies.yuanti}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (text.bgOpacity > 0) {
+        const [r, g, b] = hexToRgb(text.bgColor);
+        const metrics = ctx.measureText(text.text || "");
+        const padX = fontSize * 0.28;
+        const padY = fontSize * 0.22;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${text.bgOpacity / 100})`;
+        ctx.fillRect(-metrics.width / 2 - padX, -fontSize / 2 - padY, metrics.width + padX * 2, fontSize + padY * 2);
+      }
+      ctx.fillStyle = text.color;
+      ctx.fillText(text.text || "", 0, 0);
+      ctx.restore();
+    });
+
+    return canvas.toDataURL("image/jpeg", 0.86);
+  }
+
+  async function captureCoverState() {
+    const imageSrc = !coverImage.hidden ? (coverImage.getAttribute("src") || null) : null;
+    const thumbDataUrl = await makeCoverThumb();
+    return {
+      id: "main",
+      ratio: selectedRatio || "3:4",
+      imageDataUrl: imageSrc,
+      backgroundCss: coverBackgroundCss || "",
+      coverPos: getCoverPosition(),
+      texts: serializeCoverTexts(),
+      thumbDataUrl,
+      updatedAt: Date.now(),
+    };
+  }
+
+  function applyCoverState(cover, ratioValue) {
+    selectedRatio = ratioValue || cover?.ratio || selectedRatio || "3:4";
+    coverCanvas.classList.toggle("ratio-square", selectedRatio === "1:1");
+    coverCanvas.classList.toggle("ratio-portrait", selectedRatio === "3:4");
+    textLayerHost.replaceChildren();
+    selectedText = null;
+    setTextPanelVisible(false);
+    coverBackgroundCss = cover?.backgroundCss || "";
+
+    if (cover?.imageDataUrl) {
+      restoreCoverConfirmed = true;
+      coverCanvas.style.backgroundImage = "";
+      coverImage.hidden = false;
+      coverImage.style.opacity = "1";
+      coverImage.style.setProperty("--cover-x", `${cover.coverPos?.x ?? 50}%`);
+      coverImage.style.setProperty("--cover-y", `${cover.coverPos?.y ?? 50}%`);
+      coverPlaceholder.classList.add("is-hidden");
+      coverImage.src = cover.imageDataUrl;
+      if (coverImage.complete) {
+        restoreCoverConfirmed = false;
+        finishCoverCrop();
+      }
+    } else if (cover?.backgroundCss) {
+      setCoverBackground(cover.backgroundCss);
+    } else {
+      coverImage.hidden = true;
+      coverImage.removeAttribute("src");
+      coverCanvas.style.backgroundImage = "";
+      coverPlaceholder.classList.remove("is-hidden");
+      coverPlaceholder.textContent = "上传图片，或随机生成一个封面";
+      setCoverReady(false);
+    }
+
+    (cover?.texts || []).forEach((text) => createTextLayer(text, { silent: true }));
+    selectedText = null;
+    setTextPanelVisible(false);
+  }
+
+  function resetCoverChrome() {
+    enterCalendarBtn.textContent = "进入日历";
+    backToRatioBtn.textContent = "上一步";
+    document.querySelector(".cover-title").textContent = "制作你的日历封面";
+  }
+
+  function openCoverEditor(options = {}) {
+    coverEditMode = options.mode || "onboard";
+    coverEditDone = typeof options.onDone === "function" ? options.onDone : null;
+    selectedRatio = options.ratio || options.cover?.ratio || selectedRatio || "3:4";
+    applyCoverState(options.cover || null, selectedRatio);
+
+    document.getElementById("landing")?.setAttribute("aria-hidden", "true");
+    document.getElementById("landing")?.classList.add("is-leaving");
+    journey.classList.remove("is-active");
+    journey.setAttribute("aria-hidden", "true");
+    const appShellEl = document.getElementById("appShell");
+    if (coverEditMode === "edit" && appShellEl) {
+      appShellEl.classList.remove("is-active");
+      appShellEl.setAttribute("aria-hidden", "true");
+    }
+    coverPage.classList.add("is-active");
+    coverPage.setAttribute("aria-hidden", "false");
+    coverProgressFill.style.setProperty("--progress", coverEditMode === "edit" ? "100%" : "66%");
+
+    if (coverEditMode === "edit") {
+      enterCalendarBtn.textContent = "完成";
+      backToRatioBtn.textContent = "返回";
+      document.querySelector(".cover-title").textContent = "修改日历封面";
+      setCoverReady(Boolean(options.cover?.imageDataUrl || options.cover?.backgroundCss));
+    } else {
+      resetCoverChrome();
+    }
+  }
+
+  async function finishCoverEditor() {
+    if (!coverReady) return;
+    const cover = await captureCoverState();
+    await YuStorage.putCover(cover);
+    YuStorage.writeMeta({ onboarded: true, ratio: selectedRatio || cover.ratio || "3:4" });
+    coverPage.classList.remove("is-active");
+    coverPage.setAttribute("aria-hidden", "true");
+    journey.classList.remove("is-active");
+    journey.setAttribute("aria-hidden", "true");
+    landing.classList.add("is-leaving");
+    landing.setAttribute("aria-hidden", "true");
+
+    if (coverEditMode === "edit") {
+      const done = coverEditDone;
+      coverEditDone = null;
+      coverEditMode = "onboard";
+      resetCoverChrome();
+      const appShellEl = document.getElementById("appShell");
+      if (appShellEl) {
+        appShellEl.classList.add("is-active");
+        appShellEl.setAttribute("aria-hidden", "false");
+      }
+      if (done) await done(cover);
+      return;
+    }
+
+    if (window.YuApp && typeof window.YuApp.enter === "function") {
+      await window.YuApp.enter({ ratio: selectedRatio || "3:4" });
+    }
   }
 
   function setUploadMode() {
@@ -381,7 +621,7 @@
     if (textLayerHost.contains(document.activeElement)) document.activeElement.blur();
   }
 
-  function createTextLayer(options = {}) {
+  function createTextLayer(options = {}, { silent = false } = {}) {
     const element = document.createElement("div");
     element.className = "cover-text";
     element.dataset.id = String(++textId);
@@ -440,8 +680,10 @@
 
     textLayerHost.appendChild(element);
     applyTextStyle(element);
-    selectText(element);
-    content.focus();
+    if (!silent) {
+      selectText(element);
+      content.focus();
+    }
     return element;
   }
 
@@ -553,12 +795,20 @@
   ratioNext.addEventListener("click", showCoverEditor);
   ratioChoices.forEach((choice) => choice.addEventListener("click", () => selectRatio(choice)));
   backToRatioBtn.addEventListener("click", backToRatio);
-  cropConfirmBtn.addEventListener("click", finishCoverCrop);
+  cropConfirmBtn.addEventListener("click", () => {
+    if (cropConfirmBtn.classList.contains("is-confirmed")) return;
+    finishCoverCrop();
+  });
   coverImage.addEventListener("load", () => {
     if (!coverImage.getAttribute("src")) return;
     coverImage.hidden = false;
     coverImage.style.opacity = "1";
     coverPlaceholder.classList.add("is-hidden");
+    if (restoreCoverConfirmed) {
+      restoreCoverConfirmed = false;
+      finishCoverCrop();
+      return;
+    }
     startCoverCrop();
   });
   coverImage.addEventListener("error", () => {
@@ -661,16 +911,12 @@
   renderBgColorPicker();
 
   enterCalendarBtn.addEventListener("click", async () => {
-    if (!coverReady) return;
     coverProgressFill.style.setProperty("--progress", "100%");
-    coverPage.classList.remove("is-active");
-    coverPage.setAttribute("aria-hidden", "true");
-    journey.classList.remove("is-active");
-    journey.setAttribute("aria-hidden", "true");
-    landing.classList.add("is-leaving");
-    landing.setAttribute("aria-hidden", "true");
-    if (window.YuApp && typeof window.YuApp.enter === "function") {
-      await window.YuApp.enter({ ratio: selectedRatio || "3:4" });
-    }
+    await finishCoverEditor();
   });
+
+  window.YuCover = {
+    openEditor: openCoverEditor,
+    capture: captureCoverState,
+  };
 })();

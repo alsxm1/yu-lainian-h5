@@ -56,8 +56,16 @@
   const poolUploadBtn = document.getElementById("poolUploadBtn");
   const poolImageInput = document.getElementById("poolImageInput");
   const mineDaysLine = document.getElementById("mineDaysLine");
-  const mineAssetsLine = document.getElementById("mineAssetsLine");
   const clearAllBtn = document.getElementById("clearAllBtn");
+  const minePrevBtn = document.getElementById("minePrevBtn");
+  const mineNextBtn = document.getElementById("mineNextBtn");
+  const minePage = document.getElementById("minePage");
+  const minePageImage = document.getElementById("minePageImage");
+  const minePageDrawing = document.getElementById("minePageDrawing");
+  const minePageTexts = document.getElementById("minePageTexts");
+  const minePageFallback = document.getElementById("minePageFallback");
+  const minePageLabel = document.getElementById("minePageLabel");
+  const mineEditBtn = document.getElementById("mineEditBtn");
   const dayBackBtn = document.getElementById("dayBackBtn");
   const dayTitle = document.getElementById("dayTitle");
   const daySaveBtn = document.getElementById("daySaveBtn");
@@ -145,6 +153,11 @@
   let pickerMonth = viewMonth;
   let poolPickSelectedId = null;
   let pendingLeave = null;
+  let editorReturn = { tab: "calendar", mineIndex: 0 };
+  let coverData = null;
+  let minePages = [];
+  let mineIndex = 0;
+  let mineFlipTimer = null;
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -498,10 +511,171 @@
     });
   }
 
-  function renderMine() {
+  function buildMinePages() {
+    const dayPages = Object.values(daysMap)
+      .filter((day) => dayHasContent(day))
+      .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      .map((day) => ({
+        type: "day",
+        key: day.id,
+        label: formatDateLabel(day.id),
+        day,
+      }));
+    return [{ type: "cover", key: "cover", label: "封面" }, ...dayPages];
+  }
+
+  function syncMineNav() {
+    minePrevBtn.disabled = mineIndex <= 0;
+    mineNextBtn.disabled = mineIndex >= Math.max(minePages.length - 1, 0);
+  }
+
+  function appendMinePreviewText(options = {}) {
+    if (!minePageTexts) return;
+    const element = document.createElement("div");
+    element.className = "cover-text mine-preview-text" + (options.kind === "date" ? " cover-date" : "");
+    element.dataset.kind = options.kind || "text";
+    element.dataset.text = options.text || "";
+    element.dataset.fontFamily = options.fontFamily || "yuanti";
+    element.dataset.fontSize = String(options.fontSize || 24);
+    element.dataset.color = options.color || "#2b2b2b";
+    element.dataset.bgColor = options.bgColor || "#e8b7a2";
+    element.dataset.bgOpacity = String(options.bgOpacity || 0);
+    element.dataset.bold = String(Boolean(options.bold));
+    element.dataset.italic = String(Boolean(options.italic));
+    element.dataset.underline = String(Boolean(options.underline));
+    element.style.setProperty("--x", `${options.x || 50}%`);
+    element.style.setProperty("--y", `${options.y || 50}%`);
+    element.style.setProperty("--text-width", `${options.width || 72}%`);
+    const content = document.createElement("span");
+    content.className = "text-content";
+    content.textContent = options.text || "";
+    element.appendChild(content);
+    minePageTexts.appendChild(element);
+    applyTextStyle(element);
+  }
+
+  function clearMinePreviewLayers() {
+    if (minePageTexts) minePageTexts.replaceChildren();
+    if (minePageDrawing) {
+      minePageDrawing.hidden = true;
+      minePageDrawing.removeAttribute("src");
+    }
+    if (minePageImage) {
+      minePageImage.hidden = true;
+      minePageImage.removeAttribute("src");
+      minePageImage.style.removeProperty("--cover-x");
+      minePageImage.style.removeProperty("--cover-y");
+    }
+    if (minePage) {
+      minePage.style.backgroundImage = "";
+      minePage.style.backgroundSize = "";
+      minePage.style.backgroundPosition = "";
+    }
+    if (minePageFallback) minePageFallback.hidden = true;
+  }
+
+  function renderMinePageContent(page) {
+    clearMinePreviewLayers();
+    if (!page) return;
+
+    if (page.type === "cover") {
+      const cover = coverData;
+      if (cover?.imageDataUrl) {
+        minePageImage.hidden = false;
+        minePageImage.src = cover.imageDataUrl;
+        minePageImage.style.setProperty("--cover-x", `${cover.coverPos?.x ?? 50}%`);
+        minePageImage.style.setProperty("--cover-y", `${cover.coverPos?.y ?? 50}%`);
+      } else if (cover?.backgroundCss) {
+        minePage.style.backgroundImage = cover.backgroundCss;
+        minePage.style.backgroundSize = "cover";
+        minePage.style.backgroundPosition = "center";
+      } else {
+        minePageFallback.hidden = false;
+        minePageFallback.textContent = "还没有封面";
+      }
+      (cover?.texts || []).forEach((text) => appendMinePreviewText(text));
+      return;
+    }
+
+    const day = page.day || daysMap[page.key];
+    if (day?.imageDataUrl) {
+      minePageImage.hidden = false;
+      minePageImage.src = day.imageDataUrl;
+      minePageImage.style.setProperty("--cover-x", `${day.coverPos?.x ?? 50}%`);
+      minePageImage.style.setProperty("--cover-y", `${day.coverPos?.y ?? 50}%`);
+    }
+    if (day?.drawingDataUrl) {
+      minePageDrawing.hidden = false;
+      minePageDrawing.src = day.drawingDataUrl;
+    }
+    (day?.texts || []).forEach((text) => appendMinePreviewText(text));
+    const hasVisual = Boolean(day?.imageDataUrl || day?.drawingDataUrl || (day?.texts || []).length);
+    if (!hasVisual) {
+      minePageFallback.hidden = false;
+      minePageFallback.textContent = page.label;
+    }
+  }
+
+  function showMinePage(index, { animate } = {}) {
+    if (!minePages.length) minePages = buildMinePages();
+    const nextIndex = Math.min(Math.max(index, 0), minePages.length - 1);
+    const page = minePages[nextIndex];
+    const apply = () => {
+      mineIndex = nextIndex;
+      minePage.classList.toggle("is-square", ratio === "1:1");
+      minePageLabel.textContent = page.label;
+      mineEditBtn.textContent = page.type === "cover" ? "修改封面" : "修改页面";
+      renderMinePageContent(page);
+      syncMineNav();
+    };
+
+    if (!animate || !minePage) {
+      apply();
+      return;
+    }
+
+    window.clearTimeout(mineFlipTimer);
+    const direction = nextIndex > mineIndex ? "next" : "prev";
+    minePage.classList.remove("is-flipping-next", "is-flipping-prev");
+    void minePage.offsetWidth;
+    minePage.classList.add(direction === "next" ? "is-flipping-next" : "is-flipping-prev");
+    mineFlipTimer = window.setTimeout(() => {
+      apply();
+      minePage.classList.remove("is-flipping-next", "is-flipping-prev");
+    }, 180);
+  }
+
+  async function renderMine() {
+    coverData = await YuStorage.getCover();
     const createdDays = Object.values(daysMap).filter((day) => dayHasContent(day)).length;
     mineDaysLine.textContent = `已经攒下 ${createdDays} 天给来年`;
-    mineAssetsLine.textContent = `素材池里有 ${assets.length} 张`;
+    minePages = buildMinePages();
+    const preferred = Math.min(Math.max(mineIndex, 0), minePages.length - 1);
+    showMinePage(preferred);
+  }
+
+  function openMineEdit() {
+    const page = minePages[mineIndex] || minePages[0];
+    if (!page) return;
+    if (page.type === "cover") {
+      if (window.YuCover && typeof window.YuCover.openEditor === "function") {
+        window.YuCover.openEditor({
+          mode: "edit",
+          cover: coverData,
+          ratio,
+          onDone: async () => {
+            coverData = await YuStorage.getCover();
+            showPanel("mine");
+            mineIndex = 0;
+            await renderMine();
+            showMinePage(0);
+          },
+        });
+      }
+      return;
+    }
+    editorReturn = { tab: "mine", mineIndex, dayKey: page.key };
+    openDayEditor(page.key);
   }
 
   function syncWalkerVisibility() {
@@ -702,7 +876,7 @@
       dateStyle: style,
       text,
       fontFamily: "klee",
-      fontSize: 22,
+      fontSize: 14,
       color: "#2b2b2b",
       bgOpacity: 0,
       bold: true,
@@ -751,6 +925,16 @@
     tools.innerHTML = '<button type="button" class="layer-tool" data-action="delete">x</button>';
     element.appendChild(tools);
 
+    const widthHandle = document.createElement("span");
+    widthHandle.className = "layer-handle layer-handle--width";
+    widthHandle.setAttribute("aria-hidden", "true");
+    element.appendChild(widthHandle);
+
+    const scaleHandle = document.createElement("span");
+    scaleHandle.className = "layer-handle layer-handle--scale";
+    scaleHandle.setAttribute("aria-hidden", "true");
+    element.appendChild(scaleHandle);
+
     tools.addEventListener("click", (event) => {
       if (dayMode === "draw") return;
       if (event.target.dataset.action === "delete") {
@@ -759,6 +943,9 @@
         markDirty();
       }
     });
+
+    widthHandle.addEventListener("pointerdown", (event) => startDayWidthResize(event, element));
+    scaleHandle.addEventListener("pointerdown", (event) => startDayScaleResize(event, element));
 
     content.addEventListener("input", () => {
       if (element.dataset.kind === "date") return;
@@ -770,15 +957,27 @@
     });
     element.addEventListener("pointerdown", (event) => {
       if (dayMode === "draw") return;
-      if (event.target.closest(".layer-tool")) return;
+      if (event.target.closest(".layer-tool, .layer-handle")) return;
+      event.stopPropagation();
       selectDayText(element);
       const rect = dayCanvas.getBoundingClientRect();
+      const originX = event.clientX;
+      const originY = event.clientY;
+      const startX = parseFloat(element.style.getPropertyValue("--x")) || 50;
+      const startY = parseFloat(element.style.getPropertyValue("--y")) || 50;
+      let dragging = false;
       element.setPointerCapture(event.pointerId);
       const move = (moveEvent) => {
-        const x = ((moveEvent.clientX - rect.left) / rect.width) * 100;
-        const y = ((moveEvent.clientY - rect.top) / rect.height) * 100;
-        element.style.setProperty("--x", `${Math.min(Math.max(x, 8), 92)}%`);
-        element.style.setProperty("--y", `${Math.min(Math.max(y, 8), 92)}%`);
+        const dxPx = moveEvent.clientX - originX;
+        const dyPx = moveEvent.clientY - originY;
+        if (!dragging) {
+          if (Math.hypot(dxPx, dyPx) < 4) return;
+          dragging = true;
+        }
+        const nextX = startX + (dxPx / rect.width) * 100;
+        const nextY = startY + (dyPx / rect.height) * 100;
+        element.style.setProperty("--x", `${Math.min(Math.max(nextX, 8), 92)}%`);
+        element.style.setProperty("--y", `${Math.min(Math.max(nextY, 8), 92)}%`);
         markDirty();
       };
       const up = () => {
@@ -795,10 +994,76 @@
     applyTextStyle(element);
     if (!silent) {
       selectDayText(element);
-      content.focus();
+      if (element.dataset.kind !== "date") content.focus();
       markDirty();
     }
     return element;
+  }
+
+  function startDayWidthResize(event, element) {
+    if (dayMode === "draw") return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectDayText(element);
+    const canvasRect = dayCanvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startWidth = element.getBoundingClientRect().width;
+    element.setPointerCapture(event.pointerId);
+
+    const move = (moveEvent) => {
+      const nextWidth = startWidth + moveEvent.clientX - startX;
+      const nextPercent = (nextWidth / canvasRect.width) * 100;
+      element.style.setProperty("--text-width", `${Math.min(Math.max(nextPercent, 16), 92)}%`);
+      markDirty();
+    };
+    const up = () => {
+      element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerup", up);
+      element.removeEventListener("pointercancel", up);
+    };
+    element.addEventListener("pointermove", move);
+    element.addEventListener("pointerup", up);
+    element.addEventListener("pointercancel", up);
+  }
+
+  function startDayScaleResize(event, element) {
+    if (dayMode === "draw") return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectDayText(element);
+    const canvasRect = dayCanvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = parseFloat(element.style.getPropertyValue("--text-width")) || 72;
+    const startSize = Number(element.dataset.fontSize || 24);
+    element.setPointerCapture(event.pointerId);
+
+    const move = (moveEvent) => {
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      const nextSize = Math.min(Math.max(startSize + (deltaX + deltaY) / 6, 14), 64);
+      const nextWidth = Math.min(Math.max(startWidth + (deltaX / canvasRect.width) * 100, 16), 92);
+      element.dataset.fontSize = String(Math.round(nextSize));
+      element.style.setProperty("--text-width", `${nextWidth}%`);
+      applyTextStyle(element);
+      dayFontSizeInput.value = String(Math.round(nextSize));
+      markDirty();
+    };
+    const up = () => {
+      element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerup", up);
+      element.removeEventListener("pointercancel", up);
+    };
+    element.addEventListener("pointermove", move);
+    element.addEventListener("pointerup", up);
+    element.addEventListener("pointercancel", up);
+  }
+
+  function syncPlaceholderTools() {
+    const showTools = !dayImageDataUrl && (dayMode === "date" || dayMode === "text");
+    dayPlaceholder.classList.toggle("is-tools-hidden", !showTools);
+    if (dayImageDataUrl) dayPlaceholder.classList.add("is-hidden");
+    else dayPlaceholder.classList.remove("is-hidden");
   }
 
   function resizeDrawCanvas() {
@@ -835,13 +1100,12 @@
       dayImage.src = dataUrl;
       dayImage.style.setProperty("--cover-x", "50%");
       dayImage.style.setProperty("--cover-y", "50%");
-      dayPlaceholder.classList.add("is-hidden");
     } else {
       dayImage.hidden = true;
       dayRemoveImageBtn.hidden = true;
       dayImage.removeAttribute("src");
-      dayPlaceholder.classList.remove("is-hidden");
     }
+    syncPlaceholderTools();
     markDirty();
   }
 
@@ -850,7 +1114,7 @@
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.mode === mode);
     });
-    dayPlaceholder.classList.toggle("is-tools-hidden", mode !== "date");
+    syncPlaceholderTools();
     dayDateTools.hidden = true;
     dayTextTools.hidden = true;
     dayDrawTools.hidden = mode !== "draw";
@@ -863,6 +1127,8 @@
     } else if (mode === "draw") {
       selectDayText(null);
       dayTextPanel.hidden = true;
+    } else if (mode === "text") {
+      if (selectedDayText?.dataset.kind === "date") selectDayText(null);
     }
     dayTextHost.classList.toggle("is-locked", mode === "draw");
   }
@@ -880,6 +1146,9 @@
 
   async function openDayEditor(key) {
     editingDate = key;
+    if (editorReturn?.dayKey !== key) {
+      editorReturn = { tab: "calendar", mineIndex: 0, dayKey: key };
+    }
     dayDirty = false;
     dayPanel.hidden = false;
     poolPanel.hidden = true;
@@ -902,12 +1171,10 @@
       dayImage.src = dayImageDataUrl;
       dayImage.style.setProperty("--cover-x", `${dayCoverPos.x}%`);
       dayImage.style.setProperty("--cover-y", `${dayCoverPos.y}%`);
-      dayPlaceholder.classList.add("is-hidden");
     } else {
       dayImage.hidden = true;
       dayRemoveImageBtn.hidden = true;
       dayImage.removeAttribute("src");
-      dayPlaceholder.classList.remove("is-hidden");
     }
 
     (day?.texts || []).forEach((text) => createDayText(text, { silent: true }));
@@ -922,8 +1189,8 @@
   }
 
   async function makeThumb() {
-    const width = 180;
-    const height = ratio === "1:1" ? 180 : Math.round((180 * 4) / 3);
+    const width = 360;
+    const height = ratio === "1:1" ? 360 : Math.round((360 * 4) / 3);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -949,8 +1216,32 @@
     if (dayDrawCanvas.width > 0) {
       ctx.drawImage(dayDrawCanvas, 0, 0, width, height);
     }
-    const hasInk = dayImageDataUrl || hasDrawingInk();
-    return hasInk ? canvas.toDataURL("image/jpeg", 0.72) : null;
+    const sourceWidth = Math.max(dayCanvas.clientWidth || 250, 1);
+    serializeDayTexts().forEach((text) => {
+      const fontSize = Math.max(10, Math.round(text.fontSize * (width / sourceWidth)));
+      ctx.save();
+      ctx.translate((text.x / 100) * width, (text.y / 100) * height);
+      ctx.font = `${text.italic ? "italic " : ""}${text.bold ? 700 : 400} ${fontSize}px ${fontFamilies[text.fontFamily] || fontFamilies.yuanti}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (text.bgOpacity > 0) {
+        const [r, g, b] = hexToRgb(text.bgColor);
+        const metrics = ctx.measureText(text.text || "");
+        const padX = fontSize * 0.28;
+        const padY = fontSize * 0.22;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${text.bgOpacity / 100})`;
+        ctx.fillRect(-metrics.width / 2 - padX, -fontSize / 2 - padY, metrics.width + padX * 2, fontSize + padY * 2);
+      }
+      ctx.fillStyle = text.color || "#2b2b2b";
+      if (text.underline) {
+        const metrics = ctx.measureText(text.text || "");
+        ctx.fillRect(-metrics.width / 2, fontSize * 0.45, metrics.width, Math.max(1, fontSize * 0.06));
+      }
+      ctx.fillText(text.text || "", 0, 0);
+      ctx.restore();
+    });
+    const hasInk = dayImageDataUrl || hasDrawingInk() || serializeDayTexts().length > 0;
+    return hasInk ? canvas.toDataURL("image/jpeg", 0.9) : null;
   }
 
   function hasDrawingInk() {
@@ -1007,6 +1298,23 @@
     daySnapshot = currentDayState();
     dayDirty = false;
     showToast("已保存");
+    if (editorReturn.tab === "mine") {
+      const savedKey = editingDate;
+      editingDate = null;
+      editorReturn = { tab: "calendar", mineIndex: 0 };
+      dayPanel.hidden = true;
+      activeTab = "mine";
+      appStage.dataset.tab = "mine";
+      poolPanel.hidden = true;
+      calendarPanel.hidden = true;
+      minePanel.hidden = false;
+      tabButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.tab === "mine"));
+      syncWalkerVisibility();
+      await renderMine();
+      const idx = minePages.findIndex((page) => page.type === "day" && page.key === savedKey);
+      showMinePage(idx >= 0 ? idx : 0);
+      return;
+    }
     renderMine();
   }
 
@@ -1045,10 +1353,14 @@
     });
   }
 
-  function leaveDayEditor(toTab = "calendar") {
+  function leaveDayEditor(toTab) {
+    const returnTab = toTab || editorReturn.tab || "calendar";
+    const returnMineIndex = editorReturn.mineIndex || 0;
     editingDate = null;
+    editorReturn = { tab: "calendar", mineIndex: 0 };
     dayPanel.hidden = true;
-    showPanel(toTab);
+    if (returnTab === "mine") mineIndex = returnMineIndex;
+    showPanel(returnTab);
   }
 
   function openDatePicker() {
@@ -1189,6 +1501,7 @@
     ratio = options.ratio || YuStorage.readMeta().ratio || "3:4";
     YuStorage.writeMeta({ onboarded: true, ratio });
     await refreshData();
+    coverData = await YuStorage.getCover();
     appShell.classList.add("is-active");
     appShell.setAttribute("aria-hidden", "false");
     viewYear = now.getFullYear();
@@ -1307,8 +1620,12 @@
     });
   });
 
-  dayBackBtn.addEventListener("click", () => confirmLeave(() => leaveDayEditor("calendar")));
+  dayBackBtn.addEventListener("click", () => confirmLeave(() => leaveDayEditor(editorReturn.tab || "calendar")));
   daySaveBtn.addEventListener("click", saveDay);
+
+  minePrevBtn.addEventListener("click", () => showMinePage(mineIndex - 1, { animate: true }));
+  mineNextBtn.addEventListener("click", () => showMinePage(mineIndex + 1, { animate: true }));
+  mineEditBtn.addEventListener("click", openMineEdit);
 
   document.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.addEventListener("click", () => setDayMode(btn.dataset.mode));
@@ -1343,7 +1660,7 @@
   dayCanvas.addEventListener("pointerdown", (event) => {
     if (dayMode === "draw") return;
     if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
-    if (dayImage.hidden && dayMode === "date") return;
+    if (dayImage.hidden && dayMode === "date" && !dayPlaceholder.classList.contains("is-tools-hidden")) return;
     canvasTapStart = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
   });
   dayCanvas.addEventListener("pointermove", (event) => {
@@ -1361,15 +1678,8 @@
     if (event.target.closest(".day-image-remove, .cover-text, .placeholder-actions, button, input")) return;
     if (dayImage.hidden && !dayPlaceholder.classList.contains("is-hidden") && dayMode === "date") return;
     if (dayMode === "date") {
-      const el = createOrUpdateDateElement(getDateElement()?.dataset.dateStyle || "cn");
-      if (el) {
-        const rect = dayCanvas.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-        el.style.setProperty("--x", `${Math.min(Math.max(x, 12), 88)}%`);
-        el.style.setProperty("--y", `${Math.min(Math.max(y, 12), 88)}%`);
-        markDirty();
-      }
+      const el = createOrUpdateDateElement(getDateElement()?.dataset.dateStyle || "dot", { silent: true });
+      if (el) selectDayText(el);
       return;
     }
     addTextAtPoint(event.clientX, event.clientY);

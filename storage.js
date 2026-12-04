@@ -1,9 +1,11 @@
 (() => {
   const DB_NAME = "yu-lainian";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const META_KEY = "yu-lainian-meta";
   const STORE_ASSETS = "assets";
   const STORE_DAYS = "days";
+  const STORE_COVER = "cover";
+  const COVER_ID = "main";
 
   let dbPromise = null;
 
@@ -18,6 +20,9 @@
         }
         if (!db.objectStoreNames.contains(STORE_DAYS)) {
           db.createObjectStore(STORE_DAYS, { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains(STORE_COVER)) {
+          db.createObjectStore(STORE_COVER, { keyPath: "id" });
         }
       };
       request.onsuccess = () => resolve(request.result);
@@ -58,10 +63,31 @@
   async function clearAll() {
     localStorage.removeItem(META_KEY);
     const db = await openDb();
-    const tx = db.transaction([STORE_ASSETS, STORE_DAYS], "readwrite");
+    const storeNames = [STORE_ASSETS, STORE_DAYS];
+    if (db.objectStoreNames.contains(STORE_COVER)) storeNames.push(STORE_COVER);
+    const tx = db.transaction(storeNames, "readwrite");
     tx.objectStore(STORE_ASSETS).clear();
     tx.objectStore(STORE_DAYS).clear();
+    if (db.objectStoreNames.contains(STORE_COVER)) tx.objectStore(STORE_COVER).clear();
     await txDone(tx);
+  }
+
+  async function getCover() {
+    const db = await openDb();
+    if (!db.objectStoreNames.contains(STORE_COVER)) return null;
+    const tx = db.transaction(STORE_COVER, "readonly");
+    const row = await req(tx.objectStore(STORE_COVER).get(COVER_ID));
+    await txDone(tx);
+    return row || null;
+  }
+
+  async function putCover(cover) {
+    const db = await openDb();
+    const tx = db.transaction(STORE_COVER, "readwrite");
+    const payload = { ...cover, id: COVER_ID };
+    tx.objectStore(STORE_COVER).put(payload);
+    await txDone(tx);
+    return payload;
   }
 
   async function listAssets() {
@@ -148,6 +174,7 @@
 
   window.YuStorage = {
     META_KEY,
+    COVER_ID,
     readMeta,
     writeMeta,
     clearAll,
@@ -159,5 +186,7 @@
     getDay,
     putDay,
     getDaysMap,
+    getCover,
+    putCover,
   };
 })();
