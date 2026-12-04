@@ -156,12 +156,16 @@
 
   function setCoverPhoto(src) {
     coverCanvas.style.backgroundImage = "";
-    coverImage.src = src;
-    coverImage.hidden = false;
+    coverImage.hidden = true;
     coverImage.style.setProperty("--cover-x", "50%");
     coverImage.style.setProperty("--cover-y", "50%");
-    coverPlaceholder.classList.add("is-hidden");
-    startCoverCrop();
+    coverPlaceholder.textContent = "图片加载中...";
+    coverPlaceholder.classList.remove("is-hidden");
+    cropConfirmBtn.hidden = true;
+    coverDragHint.hidden = true;
+    coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
+    setCoverReady(false);
+    coverImage.src = src;
   }
 
   function setCoverBackground(value) {
@@ -488,8 +492,14 @@
   ratioChoices.forEach((choice) => choice.addEventListener("click", () => selectRatio(choice)));
   backToRatioBtn.addEventListener("click", backToRatio);
   cropConfirmBtn.addEventListener("click", finishCoverCrop);
+  coverImage.addEventListener("load", () => {
+    if (!coverImage.getAttribute("src")) return;
+    coverImage.hidden = false;
+    coverPlaceholder.classList.add("is-hidden");
+    startCoverCrop();
+  });
   coverImage.addEventListener("error", () => {
-    if (coverImage.hidden) return;
+    if (!coverImage.getAttribute("src")) return;
     const bg = randomFallbacks[Math.floor(Math.random() * randomFallbacks.length)];
     setCoverBackground(bg);
     randomBtn.textContent = "重新随机图片";
