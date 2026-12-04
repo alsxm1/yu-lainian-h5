@@ -3899,6 +3899,27 @@ button,
   backdrop-filter: none;
 }
 
+.calendar-panel .cal-head {
+  gap: 8px;
+}
+
+.calendar-panel .cal-title-wrap,
+.calendar-panel .cal-tools {
+  gap: 6px;
+}
+
+.calendar-panel .cal-title-wrap {
+  min-width: 0;
+}
+
+.calendar-panel .cal-title-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: clamp(0.95rem, 4vw, 1.08rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
 @media (max-height: 740px) {
   .app-shell {
     padding: 12px 12px max(12px, var(--safe-bottom)) !important;
