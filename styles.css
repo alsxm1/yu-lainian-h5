@@ -844,6 +844,8 @@ button,
   height: 100%;
   object-fit: cover;
   object-position: var(--cover-x, 50%) var(--cover-y, 50%);
+  opacity: 1;
+  transition: opacity 0.24s ease;
   user-select: none;
   -webkit-user-drag: none;
 }

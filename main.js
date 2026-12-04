@@ -148,7 +148,8 @@
 
   function setCoverPhoto(src) {
     coverCanvas.style.backgroundImage = "";
-    coverImage.hidden = true;
+    coverImage.hidden = false;
+    coverImage.style.opacity = "0";
     coverImage.style.setProperty("--cover-x", "50%");
     coverImage.style.setProperty("--cover-y", "50%");
     coverPlaceholder.textContent = "图片加载中...";
@@ -162,6 +163,7 @@
 
   function setCoverBackground(value) {
     cropMode = false;
+    coverImage.style.opacity = "0";
     coverImage.hidden = true;
     coverImage.removeAttribute("src");
     coverCanvas.style.backgroundImage = value;
@@ -485,6 +487,7 @@
   coverImage.addEventListener("load", () => {
     if (!coverImage.getAttribute("src")) return;
     coverImage.hidden = false;
+    coverImage.style.opacity = "1";
     coverPlaceholder.classList.add("is-hidden");
     startCoverCrop();
   });
