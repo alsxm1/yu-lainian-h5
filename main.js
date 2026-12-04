@@ -2,12 +2,16 @@
   const landing = document.getElementById("landing");
   const journey = document.getElementById("journey");
   const coverPage = document.getElementById("coverPage");
+  const coverScreen = document.querySelector(".cover-screen");
   const poster = document.querySelector(".poster");
   const startBtn = document.getElementById("startBtn");
   const ratioChoices = Array.from(document.querySelectorAll(".ratio-choice"));
   const ratioNext = document.getElementById("ratioNext");
   const coverCanvas = document.getElementById("coverCanvas");
   const coverPlaceholder = document.getElementById("coverPlaceholder");
+  const coverImage = document.getElementById("coverImage");
+  const cropConfirmBtn = document.getElementById("cropConfirmBtn");
+  const coverDragHint = document.getElementById("coverDragHint");
   const textLayerHost = document.getElementById("textLayerHost");
   const uploadBtn = document.getElementById("uploadBtn");
   const imageInput = document.getElementById("imageInput");
@@ -22,17 +26,30 @@
   const boldBtn = document.getElementById("boldBtn");
   const italicBtn = document.getElementById("italicBtn");
   const underlineBtn = document.getElementById("underlineBtn");
+  const backToRatioBtn = document.getElementById("backToRatioBtn");
   const enterCalendarBtn = document.getElementById("enterCalendarBtn");
+  const ratioProgressFill = document.getElementById("ratioProgressFill");
   const coverProgressFill = document.getElementById("coverProgressFill");
 
-  const colors = ["#2b2b2b", "#fff8f2", "#8d7463", "#e87b5c", "#9584a4", "#6f8066"];
+  const colors = [
+    "#2b2b2b", "#fff8f2", "#6f6258", "#8d7463", "#b89f8d",
+    "#d8c7b8", "#c99f93", "#d9aaa3", "#e8b7a2", "#e87b5c",
+    "#9584a4", "#b4a6bd", "#c6bdd0", "#7f8f88", "#9aaa92",
+    "#b7c4ad", "#788f9a", "#9db4bd", "#d6c48f", "#c4a77d",
+  ];
   const fontFamilies = {
     yuanti: '"Yuanti SC", "PingFang SC", sans-serif',
     heiti: '"PingFang SC", "Hiragino Sans GB", sans-serif',
     songti: '"Songti SC", "Noto Serif SC", serif',
     hand: '"ZCOOL KuaiLe", "Klee One", "Noto Serif SC", sans-serif',
+    brush: '"Ma Shan Zheng", "Zhi Mang Xing", "Kaiti SC", cursive',
+    klee: '"Klee One", "Noto Serif SC", serif',
+    enSerif: '"Lora", "Noto Serif SC", serif',
+    enElegant: '"Playfair Display", "Noto Serif SC", serif',
+    enRound: '"Quicksand", "PingFang SC", sans-serif',
+    enHand: '"Caveat", "Klee One", cursive',
   };
-  const randomImages = [
+  const randomFallbacks = [
     "linear-gradient(132deg, rgba(255,248,242,.64) 0 22%, transparent 22% 100%), linear-gradient(28deg, transparent 0 48%, rgba(255,255,255,.34) 48% 59%, transparent 59% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px 7px), linear-gradient(160deg, #f2d6c8 0%, #c9d9d9 54%, #f8eadf 100%)",
     "linear-gradient(145deg, rgba(255,250,243,.48) 0 30%, transparent 30% 100%), linear-gradient(205deg, transparent 0 42%, rgba(143,126,151,.18) 42% 60%, transparent 60% 100%), repeating-linear-gradient(0deg, rgba(94,74,61,.045) 0 1px, transparent 1px 8px), linear-gradient(165deg, #f7e3d7 0%, #d7b7a9 48%, #879b8b 100%)",
     "linear-gradient(118deg, rgba(255,255,255,.42) 0 18%, transparent 18% 100%), linear-gradient(36deg, transparent 0 50%, rgba(232,123,92,.18) 50% 67%, transparent 67% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 1px, transparent 1px 6px), linear-gradient(155deg, #efe1d4 0%, #aabfc6 46%, #e8b49f 100%)",
@@ -44,6 +61,8 @@
   let selectedText = null;
   let textId = 0;
   let coverReady = false;
+  let cropMode = false;
+  let randomSeed = Date.now();
 
   function enterJourney() {
     if (entering) return;
@@ -62,6 +81,7 @@
   function selectRatio(choice) {
     selectedRatio = choice.dataset.ratio;
     journey.classList.add("has-selection");
+    ratioProgressFill.style.setProperty("--progress", "33%");
     ratioNext.disabled = false;
     ratioNext.classList.add("is-active");
 
@@ -77,10 +97,21 @@
     if (!selectedRatio) return;
     coverCanvas.classList.toggle("ratio-square", selectedRatio === "1:1");
     coverCanvas.classList.toggle("ratio-portrait", selectedRatio === "3:4");
+    coverProgressFill.style.setProperty("--progress", "66%");
+    enterCalendarBtn.textContent = "进入日历";
     journey.classList.remove("is-active");
     journey.setAttribute("aria-hidden", "true");
     coverPage.classList.add("is-active");
     coverPage.setAttribute("aria-hidden", "false");
+    if (!coverImage.hidden) startCoverCrop();
+  }
+
+  function backToRatio() {
+    coverProgressFill.style.setProperty("--progress", "33%");
+    coverPage.classList.remove("is-active");
+    coverPage.setAttribute("aria-hidden", "true");
+    journey.classList.add("is-active");
+    journey.setAttribute("aria-hidden", "false");
   }
 
   function setCoverReady(isReady) {
@@ -89,15 +120,92 @@
     enterCalendarBtn.classList.toggle("is-active", coverReady);
   }
 
+  function finishCoverCrop() {
+    cropMode = false;
+    coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
+    cropConfirmBtn.hidden = true;
+    coverDragHint.hidden = true;
+    setCoverReady(true);
+  }
+
+  function startCoverCrop() {
+    cropMode = true;
+    coverCanvas.classList.add("is-cropping");
+    cropConfirmBtn.hidden = false;
+    coverDragHint.hidden = false;
+    setCoverReady(false);
+  }
+
+  function setCoverPhoto(src) {
+    coverCanvas.style.backgroundImage = "";
+    coverImage.src = src;
+    coverImage.hidden = false;
+    coverImage.style.setProperty("--cover-x", "50%");
+    coverImage.style.setProperty("--cover-y", "50%");
+    coverPlaceholder.classList.add("is-hidden");
+    startCoverCrop();
+  }
+
   function setCoverBackground(value) {
+    cropMode = false;
+    coverImage.hidden = true;
+    coverImage.removeAttribute("src");
     coverCanvas.style.backgroundImage = value;
     coverPlaceholder.classList.add("is-hidden");
+    cropConfirmBtn.hidden = true;
+    coverDragHint.hidden = true;
+    coverCanvas.classList.remove("is-cropping", "is-dragging-cover");
     setCoverReady(true);
   }
 
   function setUploadMode() {
     uploadBtn.disabled = false;
     uploadBtn.textContent = "重新上传";
+  }
+
+  function getCoverPosition() {
+    return {
+      x: parseFloat(coverImage.style.getPropertyValue("--cover-x")) || 50,
+      y: parseFloat(coverImage.style.getPropertyValue("--cover-y")) || 50,
+    };
+  }
+
+  function startCoverDrag(event) {
+    if (!cropMode || coverImage.hidden) return;
+    if (event.target.closest(".cover-text, .crop-confirm")) return;
+    event.preventDefault();
+    const rect = coverCanvas.getBoundingClientRect();
+    const startClientX = event.clientX;
+    const startClientY = event.clientY;
+    const startPosition = getCoverPosition();
+    coverCanvas.classList.add("is-dragging-cover");
+    coverCanvas.setPointerCapture(event.pointerId);
+
+    function move(moveEvent) {
+      const deltaX = ((moveEvent.clientX - startClientX) / rect.width) * 100;
+      const deltaY = ((moveEvent.clientY - startClientY) / rect.height) * 100;
+      const nextX = Math.min(Math.max(startPosition.x - deltaX, 0), 100);
+      const nextY = Math.min(Math.max(startPosition.y - deltaY, 0), 100);
+      coverImage.style.setProperty("--cover-x", `${nextX}%`);
+      coverImage.style.setProperty("--cover-y", `${nextY}%`);
+    }
+
+    function up() {
+      coverCanvas.classList.remove("is-dragging-cover");
+      coverCanvas.removeEventListener("pointermove", move);
+      coverCanvas.removeEventListener("pointerup", up);
+      coverCanvas.removeEventListener("pointercancel", up);
+    }
+
+    coverCanvas.addEventListener("pointermove", move);
+    coverCanvas.addEventListener("pointerup", up);
+    coverCanvas.addEventListener("pointercancel", up);
+  }
+
+  function getRandomUnsplashUrl() {
+    const size = selectedRatio === "1:1" ? "1000x1000" : "900x1200";
+    randomSeed += 1;
+    return `https://source.unsplash.com/random/${size}/?soft,nature,travel,film,calendar&sig=${randomSeed}`;
   }
 
   function createSwatches(container, onSelect) {
@@ -150,6 +258,11 @@
     if (content.textContent !== state.text) content.textContent = state.text;
   }
 
+  function setTextPanelVisible(isVisible) {
+    textPanel.hidden = !isVisible;
+    coverScreen.classList.toggle("has-text-panel", isVisible);
+  }
+
   function syncPanel(element) {
     const state = textStateFromElement(element);
     fontFamilySelect.value = state.fontFamily;
@@ -165,7 +278,7 @@
     Array.from(bgColorRow.children).forEach((button) => {
       button.classList.toggle("is-selected", button.dataset.color === state.bgColor);
     });
-    textPanel.hidden = false;
+    setTextPanelVisible(true);
   }
 
   function selectText(element) {
@@ -179,7 +292,6 @@
     if (!selectedText) return;
     selectedText.classList.remove("is-selected");
     selectedText = null;
-    textPanel.hidden = true;
     if (textLayerHost.contains(document.activeElement)) document.activeElement.blur();
   }
 
@@ -251,7 +363,7 @@
     element.remove();
     if (selectedText === element) {
       selectedText = null;
-      textPanel.hidden = true;
+      setTextPanelVisible(textLayerHost.children.length > 0);
     }
   }
 
@@ -265,7 +377,8 @@
 
   function startTextDrag(event, element) {
     if (event.target.closest(".layer-tool, .layer-handle")) return;
-    if (event.target.closest(".text-content")) {
+    const editableTarget = event.target.closest(".text-content");
+    if (editableTarget && document.activeElement === editableTarget) {
       selectText(element);
       return;
     }
@@ -353,8 +466,20 @@
   startBtn.addEventListener("click", enterJourney);
   ratioNext.addEventListener("click", showCoverEditor);
   ratioChoices.forEach((choice) => choice.addEventListener("click", () => selectRatio(choice)));
+  backToRatioBtn.addEventListener("click", backToRatio);
+  cropConfirmBtn.addEventListener("click", finishCoverCrop);
+  coverImage.addEventListener("error", () => {
+    if (coverImage.hidden) return;
+    const bg = randomFallbacks[Math.floor(Math.random() * randomFallbacks.length)];
+    setCoverBackground(bg);
+    randomBtn.textContent = "重新随机图片";
+  });
   coverCanvas.addEventListener("pointerdown", (event) => {
-    if (event.target === coverCanvas || event.target === textLayerHost || event.target === coverPlaceholder) {
+    if (cropMode) {
+      startCoverDrag(event);
+      return;
+    }
+    if (event.target === coverCanvas || event.target === coverImage || event.target === textLayerHost || event.target === coverPlaceholder) {
       clearTextSelection();
     }
   });
@@ -365,7 +490,7 @@
     if (!file) return;
     const reader = new FileReader();
     reader.addEventListener("load", () => {
-      setCoverBackground(`url(${reader.result})`);
+      setCoverPhoto(String(reader.result));
       setUploadMode();
       randomBtn.textContent = "随机生成图片";
       uploadBtn.disabled = false;
@@ -376,8 +501,7 @@
   addTextBtn.addEventListener("click", () => createTextLayer());
 
   randomBtn.addEventListener("click", () => {
-    const bg = randomImages[Math.floor(Math.random() * randomImages.length)];
-    setCoverBackground(bg);
+    setCoverPhoto(getRandomUnsplashUrl());
     randomBtn.textContent = "重新随机图片";
     uploadBtn.disabled = false;
     if (uploadBtn.textContent === "图片已锁定") uploadBtn.textContent = "上传图片";

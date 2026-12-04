@@ -421,20 +421,41 @@ button,
 .flow-progress {
   position: relative;
   z-index: 2;
-  height: 4px;
+  height: 18px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.32);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  background:
+    repeating-linear-gradient(90deg, rgba(232, 123, 92, 0.08) 0 1px, transparent 1px 8px),
+    rgba(255, 253, 248, 0.78);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.76),
+    0 8px 18px rgba(104, 63, 42, 0.1);
 }
 
 .flow-progress span {
+  position: relative;
   display: block;
   width: var(--progress, 33%);
   height: 100%;
   border-radius: inherit;
-  background: rgba(255, 248, 242, 0.92);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 7px),
+    linear-gradient(90deg, #e87b5c 0%, #d9aaa3 34%, #b4a6bd 68%, #9db4bd 100%);
   transition: width 0.46s ease;
+}
+
+.flow-progress span::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 248, 242, 0.92);
+  border-radius: 999px;
+  background: rgba(232, 123, 92, 0.94);
+  box-shadow: 0 3px 9px rgba(80, 45, 30, 0.16);
+  transform: translateY(-50%);
 }
 
 .ratio-blob {
@@ -488,17 +509,40 @@ button,
   filter: blur(22px);
 }
 
+.ratio-page.has-selection .ratio-blob {
+  animation: ratio-blob-float 1.7s ease-in-out infinite alternate;
+}
+
+.ratio-page.has-selection .ratio-blob--coral {
+  animation-delay: 0.16s;
+}
+
+.ratio-page.has-selection .ratio-blob--peach {
+  animation-delay: 0.32s;
+}
+
+@keyframes ratio-blob-float {
+  from {
+    opacity: 0.66;
+  }
+  to {
+    opacity: 0.86;
+    translate: 0 -6px;
+  }
+}
+
 .ratio-title {
   position: relative;
   z-index: 1;
   margin: 88px 0 0;
-  max-width: 230px;
+  max-width: none;
   color: #2b2b2b;
   font-family: "ZCOOL KuaiLe", "Klee One", "Noto Serif SC", "Yuanti SC", system-ui, sans-serif;
-  font-size: 25px;
+  font-size: clamp(20px, 5.1vw, 24px);
   font-weight: 600;
   line-height: 1.75;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .ratio-choices {
@@ -529,6 +573,10 @@ button,
   transform: translateY(-10px) scale(1.14);
 }
 
+.ratio-choice.is-selected .ratio-sheet {
+  animation: ratio-paper-wiggle 0.48s ease;
+}
+
 .ratio-choice.is-dimmed {
   transform: translateY(10px) scale(0.78);
   opacity: 0.45;
@@ -550,6 +598,21 @@ button,
   box-shadow:
     0 24px 42px rgba(232, 123, 92, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+@keyframes ratio-paper-wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(-4deg) translateY(-2px);
+  }
+  52% {
+    transform: rotate(3deg) translateY(1px);
+  }
+  76% {
+    transform: rotate(-1.5deg);
+  }
 }
 
 .ratio-sheet--square {
@@ -701,6 +764,13 @@ button,
   margin: 20px 0 14px;
 }
 
+.cover-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
 .cover-canvas-wrap {
   position: relative;
   z-index: 2;
@@ -708,6 +778,13 @@ button,
   place-items: center;
   min-height: 258px;
   margin-bottom: 14px;
+  transition: min-height 0.32s ease, margin 0.32s ease, transform 0.32s ease;
+}
+
+.cover-screen:not(.has-text-panel) .cover-canvas-wrap {
+  min-height: 340px;
+  margin-top: 22px;
+  margin-bottom: 20px;
 }
 
 .cover-canvas {
@@ -723,6 +800,7 @@ button,
   box-shadow:
     0 24px 42px rgba(121, 72, 52, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  touch-action: none;
 }
 
 .cover-canvas.ratio-square {
@@ -736,6 +814,7 @@ button,
 .cover-placeholder {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
   padding: 22px;
@@ -753,6 +832,62 @@ button,
 .text-layer-host {
   position: absolute;
   inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cover-image {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cover-x, 50%) var(--cover-y, 50%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cover-canvas.is-cropping .cover-image {
+  cursor: grab;
+}
+
+.cover-canvas.is-dragging-cover .cover-image {
+  cursor: grabbing;
+}
+
+.crop-confirm {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #fff8f2;
+  background: rgba(232, 123, 92, 0.94);
+  font: 700 18px/1 "Yuanti SC", "PingFang SC", sans-serif;
+  box-shadow: 0 10px 24px rgba(80, 45, 30, 0.18);
+  cursor: pointer;
+}
+
+.cover-drag-hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: rgba(43, 43, 43, 0.72);
+  background: rgba(255, 253, 248, 0.82);
+  font: 700 12px/1 "Yuanti SC", "PingFang SC", sans-serif;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 18px rgba(80, 45, 30, 0.12);
+  pointer-events: none;
 }
 
 .cover-text {
@@ -780,6 +915,31 @@ button,
   touch-action: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.cover-text::before {
+  content: "拖动";
+  position: absolute;
+  right: -18px;
+  top: -15px;
+  z-index: 2;
+  display: none;
+  min-width: 32px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff8f2;
+  background: rgba(232, 123, 92, 0.94);
+  font: 700 11px/1 "Yuanti SC", "PingFang SC", sans-serif;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 16px rgba(80, 45, 30, 0.16);
+  pointer-events: none;
+}
+
+.cover-text:hover::before,
+.cover-text.is-selected::before {
+  display: grid;
 }
 
 .cover-text.is-selected {
@@ -824,8 +984,8 @@ button,
 
 .layer-tools {
   position: absolute;
-  right: -8px;
-  top: -28px;
+  right: 28px;
+  top: -22px;
   display: none;
   gap: 4px;
 }
@@ -856,7 +1016,8 @@ button,
 }
 
 .cover-action,
-.enter-calendar {
+.enter-calendar,
+.back-ratio {
   border: 0;
   border-radius: 999px;
   min-height: 44px;
@@ -881,7 +1042,7 @@ button,
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  max-height: 212px;
+  max-height: 240px;
   overflow: auto;
   padding: 10px;
   border-radius: 20px;
@@ -902,6 +1063,10 @@ button,
 }
 
 .text-control--wide {
+  grid-column: 1 / -1;
+}
+
+.text-control--style {
   grid-column: 1 / -1;
 }
 
@@ -928,8 +1093,8 @@ button,
 }
 
 .color-swatch {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   border: 2px solid rgba(255, 255, 255, 0.74);
   border-radius: 999px;
   background: var(--swatch);
@@ -958,7 +1123,8 @@ button,
   background: #e87b5c;
 }
 
-.enter-calendar {
+.enter-calendar,
+.back-ratio {
   flex: 0 0 auto;
   min-height: 38px;
   padding: 0 14px;
@@ -966,6 +1132,11 @@ button,
   letter-spacing: 0.08em;
   color: rgba(43, 43, 43, 0.42);
   cursor: not-allowed;
+}
+
+.back-ratio {
+  color: rgba(43, 43, 43, 0.68);
+  cursor: pointer;
 }
 
 .enter-calendar.is-active {

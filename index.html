@@ -8,7 +8,7 @@
   <title>予来年</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+SC:wght@400;500&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Klee+One:wght@400;600&family=Lora:wght@400;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&family=Playfair+Display:wght@400;600&family=Quicksand:wght@400;600&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -53,7 +53,7 @@
       <i class="ratio-blob ratio-blob--coral" aria-hidden="true"></i>
       <i class="ratio-blob ratio-blob--peach" aria-hidden="true"></i>
       <div class="ratio-grain" aria-hidden="true"></div>
-      <div class="flow-progress" aria-hidden="true"><span style="--progress: 33%;"></span></div>
+      <div class="flow-progress" aria-hidden="true"><span id="ratioProgressFill" style="--progress: 0%;"></span></div>
 
       <h2 class="ratio-title">为你的日历选择一个比例吧</h2>
 
@@ -82,11 +82,17 @@
       <div class="flow-progress" aria-hidden="true"><span id="coverProgressFill" style="--progress: 66%;"></span></div>
       <div class="cover-head">
         <h2 class="cover-title">制作你的日历封面</h2>
-        <button type="button" class="enter-calendar" id="enterCalendarBtn" disabled>进入日历</button>
+        <div class="cover-nav">
+          <button type="button" class="back-ratio" id="backToRatioBtn">上一步</button>
+          <button type="button" class="enter-calendar" id="enterCalendarBtn" disabled>进入日历</button>
+        </div>
       </div>
 
       <div class="cover-canvas-wrap">
         <div class="cover-canvas" id="coverCanvas" aria-label="日历封面画布">
+          <img class="cover-image" id="coverImage" alt="" draggable="false" hidden />
+          <button type="button" class="crop-confirm" id="cropConfirmBtn" hidden aria-label="确认封面">✓</button>
+          <div class="cover-drag-hint" id="coverDragHint" hidden>拖拽取景</div>
           <p class="cover-placeholder" id="coverPlaceholder">上传图片，或随机生成一个封面</p>
           <div class="text-layer-host" id="textLayerHost"></div>
         </div>
@@ -107,20 +113,29 @@
             <option value="heiti">黑体</option>
             <option value="songti">宋体</option>
             <option value="hand">手写体</option>
+            <option value="brush">毛笔手写</option>
+            <option value="klee">日系手账</option>
+            <option value="enSerif">English Serif</option>
+            <option value="enElegant">English Elegant</option>
+            <option value="enRound">English Rounded</option>
+            <option value="enHand">English Handwriting</option>
           </select>
         </label>
         <label class="text-control">
           <span>字号</span>
           <input type="range" id="fontSizeInput" min="14" max="64" value="24" />
         </label>
+        <div class="text-control text-control--style">
+          <span>文字样式</span>
+          <div class="text-toggle-row">
+            <button type="button" class="style-toggle" id="boldBtn">B</button>
+            <button type="button" class="style-toggle" id="italicBtn">I</button>
+            <button type="button" class="style-toggle" id="underlineBtn">U</button>
+          </div>
+        </div>
         <div class="text-control text-control--wide">
           <span>文字颜色</span>
           <div class="color-row" id="textColorRow" aria-label="文字颜色"></div>
-        </div>
-        <div class="text-toggle-row">
-          <button type="button" class="style-toggle" id="boldBtn">B</button>
-          <button type="button" class="style-toggle" id="italicBtn">I</button>
-          <button type="button" class="style-toggle" id="underlineBtn">U</button>
         </div>
         <div class="text-control text-control--wide">
           <span>背景色</span>
