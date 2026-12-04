@@ -55,6 +55,24 @@
     "linear-gradient(118deg, rgba(255,255,255,.42) 0 18%, transparent 18% 100%), linear-gradient(36deg, transparent 0 50%, rgba(232,123,92,.18) 50% 67%, transparent 67% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 1px, transparent 1px 6px), linear-gradient(155deg, #efe1d4 0%, #aabfc6 46%, #e8b49f 100%)",
     "linear-gradient(150deg, rgba(255,246,223,.54) 0 26%, transparent 26% 100%), linear-gradient(32deg, transparent 0 46%, rgba(111,128,102,.2) 46% 64%, transparent 64% 100%), repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 6px), linear-gradient(165deg, #f8d9c9 0%, #d9c3b8 50%, #9584a4 100%)",
   ];
+  const curatedUnsplashPhotos = [
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb",
+    "https://images.unsplash.com/photo-1490750967868-88aa4486c946",
+    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
+    "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429",
+    "https://images.unsplash.com/photo-1482938289607-e9573fc25ebb",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+    "https://images.unsplash.com/photo-1518495973542-4542c06a5843",
+    "https://images.unsplash.com/photo-1501594907352-04cda38ebc29",
+    "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+    "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+    "https://images.unsplash.com/photo-1493246507139-91e8fad9978e",
+    "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8",
+  ];
 
   let entering = false;
   let selectedRatio = null;
@@ -203,9 +221,11 @@
   }
 
   function getRandomUnsplashUrl() {
-    const size = selectedRatio === "1:1" ? "1000x1000" : "900x1200";
+    const width = selectedRatio === "1:1" ? 1000 : 900;
+    const height = selectedRatio === "1:1" ? 1000 : 1200;
+    const photo = curatedUnsplashPhotos[Math.floor(Math.random() * curatedUnsplashPhotos.length)];
     randomSeed += 1;
-    return `https://source.unsplash.com/random/${size}/?soft,nature,travel,film,calendar&sig=${randomSeed}`;
+    return `${photo}?auto=format&fit=crop&w=${width}&h=${height}&q=82&sig=${randomSeed}`;
   }
 
   function createSwatches(container, onSelect) {
