@@ -24,7 +24,7 @@
     enHand: '"Caveat", "Klee One", cursive',
   };
 
-  const POOL_MAX = 30;
+  const POOL_MAX = 100;
   const POOL_UPLOAD_MAX = 10;
   const YEAR_MIN = 1999;
   const YEAR_MAX = 3000;
