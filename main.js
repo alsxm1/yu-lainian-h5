@@ -660,9 +660,17 @@
   renderTextColorPicker();
   renderBgColorPicker();
 
-  enterCalendarBtn.addEventListener("click", () => {
+  enterCalendarBtn.addEventListener("click", async () => {
     if (!coverReady) return;
     coverProgressFill.style.setProperty("--progress", "100%");
-    enterCalendarBtn.textContent = "进入主日历";
+    coverPage.classList.remove("is-active");
+    coverPage.setAttribute("aria-hidden", "true");
+    journey.classList.remove("is-active");
+    journey.setAttribute("aria-hidden", "true");
+    landing.classList.add("is-leaving");
+    landing.setAttribute("aria-hidden", "true");
+    if (window.YuApp && typeof window.YuApp.enter === "function") {
+      await window.YuApp.enter({ ratio: selectedRatio || "3:4" });
+    }
   });
 })();

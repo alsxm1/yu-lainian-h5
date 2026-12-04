@@ -1,0 +1,1421 @@
+(() => {
+  const colorBatches = [
+    { id: 1, name: "雾灰暖棕", dot: "#8d7463", colors: ["#2b2b2b", "#4a4039", "#6f6258", "#8d7463", "#a8907c", "#c0a994", "#d4c1ae", "#e5d6c6", "#f2e8dc", "#fff8f2"] },
+    { id: 2, name: "豆沙粉", dot: "#c99f93", colors: ["#7a5249", "#966860", "#b07f74", "#c99f93", "#d9aaa3", "#e2b8af", "#e8c4ba", "#f0d3cb", "#f6e2db", "#fbf0eb"] },
+    { id: 3, name: "暖杏橘", dot: "#e8b7a2", colors: ["#9a5f45", "#b57558", "#c98a6d", "#d99a7d", "#e8b7a2", "#efc4b0", "#f3d0bf", "#f7dccf", "#fae8df", "#fdf3ee"] },
+    { id: 4, name: "烟灰紫", dot: "#9584a4", colors: ["#5c5168", "#70647c", "#847590", "#9584a4", "#a696b4", "#b4a6bd", "#c2b5c9", "#cfc5d5", "#dcd5e0", "#ebe7ee"] },
+    { id: 5, name: "鼠尾草绿", dot: "#9aaa92", colors: ["#4f5c52", "#667568", "#7f8f88", "#8f9f90", "#9aaa92", "#aab89f", "#b7c4ad", "#c7d1bf", "#d7dfd1", "#e8ece4"] },
+    { id: 6, name: "雾蓝灰", dot: "#9db4bd", colors: ["#4d6068", "#647880", "#788f9a", "#8ba2ab", "#9db4bd", "#adc1c8", "#bdced3", "#cddae0", "#dde7eb", "#eef3f5"] },
+    { id: 7, name: "燕麦米白", dot: "#d8c7b8", colors: ["#7a6b5c", "#948372", "#ad9a88", "#c0ad9b", "#d0bead", "#d8c7b8", "#e2d4c7", "#ebe0d5", "#f3ebe3", "#faf5f0"] },
+    { id: 8, name: "浅驼奶茶", dot: "#c4a77d", colors: ["#7a6648", "#947c58", "#ad946a", "#c0a678", "#cbb58a", "#d6c48f", "#e0d0a5", "#e9dcb8", "#f1e7cb", "#f8f1de"] },
+    { id: 9, name: "莫兰迪红", dot: "#c27d78", colors: ["#7a4542", "#955855", "#b06c68", "#c27d78", "#d08f8a", "#dba19c", "#e5b3ae", "#edc5c1", "#f4d7d4", "#fae9e7"] },
+    { id: 10, name: "青瓷灰绿", dot: "#8fa8a0", colors: ["#455853", "#5c716a", "#738a82", "#8fa8a0", "#a0b6af", "#b1c4be", "#c2d2cd", "#d3dfdb", "#e3ebe8", "#f1f5f3"] },
+  ];
+  const fontFamilies = {
+    yuanti: '"Yuanti SC", "PingFang SC", sans-serif',
+    heiti: '"PingFang SC", "Hiragino Sans GB", sans-serif',
+    songti: '"Songti SC", "Noto Serif SC", serif',
+    hand: '"ZCOOL KuaiLe", "Klee One", "Noto Serif SC", sans-serif',
+    brush: '"Ma Shan Zheng", "Zhi Mang Xing", "Kaiti SC", cursive',
+    klee: '"Klee One", "Noto Serif SC", serif',
+    enSerif: '"Lora", "Noto Serif SC", serif',
+    enElegant: '"Playfair Display", "Noto Serif SC", serif',
+    enRound: '"Quicksand", "PingFang SC", sans-serif',
+    enHand: '"Caveat", "Klee One", cursive',
+  };
+
+  const POOL_MAX = 30;
+  const POOL_UPLOAD_MAX = 10;
+  const YEAR_MIN = 1999;
+  const YEAR_MAX = 3000;
+  const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+  const appShell = document.getElementById("appShell");
+  const appStage = document.getElementById("appStage");
+  const poolPanel = document.getElementById("poolPanel");
+  const calendarPanel = document.getElementById("calendarPanel");
+  const minePanel = document.getElementById("minePanel");
+  const dayPanel = document.getElementById("dayPanel");
+  const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+  const calTitleBtn = document.getElementById("calTitleBtn");
+  const calPrevBtn = document.getElementById("calPrevBtn");
+  const calNextBtn = document.getElementById("calNextBtn");
+  const calJumpBtn = document.getElementById("calJumpBtn");
+  const calMonthView = document.getElementById("calMonthView");
+  const calYearView = document.getElementById("calYearView");
+  const monthGrid = document.getElementById("monthGrid");
+  const monthBoard = document.getElementById("monthBoard");
+  const heatMap = document.getElementById("heatMap");
+  const yearMonths = document.getElementById("yearMonths");
+  const poolGrid = document.getElementById("poolGrid");
+  const poolEmpty = document.getElementById("poolEmpty");
+  const poolHint = document.getElementById("poolHint");
+  const poolSelectToggle = document.getElementById("poolSelectToggle");
+  const poolDeleteBtn = document.getElementById("poolDeleteBtn");
+  const poolUploadBtn = document.getElementById("poolUploadBtn");
+  const poolImageInput = document.getElementById("poolImageInput");
+  const mineDaysLine = document.getElementById("mineDaysLine");
+  const mineAssetsLine = document.getElementById("mineAssetsLine");
+  const clearAllBtn = document.getElementById("clearAllBtn");
+  const dayBackBtn = document.getElementById("dayBackBtn");
+  const dayTitle = document.getElementById("dayTitle");
+  const daySaveBtn = document.getElementById("daySaveBtn");
+  const dayCanvas = document.getElementById("dayCanvas");
+  const dayImage = document.getElementById("dayImage");
+  const dayRemoveImageBtn = document.getElementById("dayRemoveImageBtn");
+  const dayDrawCanvas = document.getElementById("dayDrawCanvas");
+  const dayTextHost = document.getElementById("dayTextHost");
+  const dayPlaceholder = document.getElementById("dayPlaceholder");
+  const dayImageTools = document.getElementById("dayImageTools");
+  const dayTextTools = document.getElementById("dayTextTools");
+  const dayDrawTools = document.getElementById("dayDrawTools");
+  const dayTextPanel = document.getElementById("dayTextPanel");
+  const dayUploadBtn = document.getElementById("dayUploadBtn");
+  const dayImageInput = document.getElementById("dayImageInput");
+  const dayPickPoolBtn = document.getElementById("dayPickPoolBtn");
+  const dayAddTextBtn = document.getElementById("dayAddTextBtn");
+  const drawColorBatches = document.getElementById("drawColorBatches");
+  const drawShadeInput = document.getElementById("drawShadeInput");
+  const drawSizeInput = document.getElementById("drawSizeInput");
+  const drawEraserBtn = document.getElementById("drawEraserBtn");
+  const drawClearBtn = document.getElementById("drawClearBtn");
+  const drawBrushButtons = Array.from(document.querySelectorAll("[data-brush]"));
+  const dayFontFamilySelect = document.getElementById("dayFontFamilySelect");
+  const dayFontSizeInput = document.getElementById("dayFontSizeInput");
+  const dayBoldBtn = document.getElementById("dayBoldBtn");
+  const dayItalicBtn = document.getElementById("dayItalicBtn");
+  const dayUnderlineBtn = document.getElementById("dayUnderlineBtn");
+  const dayTextColorBatches = document.getElementById("dayTextColorBatches");
+  const dayTextShadeInput = document.getElementById("dayTextShadeInput");
+  const dayBgColorBatches = document.getElementById("dayBgColorBatches");
+  const dayBgShadeInput = document.getElementById("dayBgShadeInput");
+  const dayBgOpacityInput = document.getElementById("dayBgOpacityInput");
+  const modalRoot = document.getElementById("modalRoot");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalActions = document.getElementById("modalActions");
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const datePickerSheet = document.getElementById("datePickerSheet");
+  const datePickerTitle = document.getElementById("datePickerTitle");
+  const yearPickerList = document.getElementById("yearPickerList");
+  const monthPickerList = document.getElementById("monthPickerList");
+  const datePickerClose = document.getElementById("datePickerClose");
+  const datePickerConfirm = document.getElementById("datePickerConfirm");
+  const poolPickSheet = document.getElementById("poolPickSheet");
+  const poolPickGrid = document.getElementById("poolPickGrid");
+  const poolPickClose = document.getElementById("poolPickClose");
+  const poolPickCancel = document.getElementById("poolPickCancel");
+  const poolPickConfirm = document.getElementById("poolPickConfirm");
+
+  const now = new Date();
+  let ratio = "3:4";
+  let activeTab = "calendar";
+  let calView = "month";
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth();
+  let highlightDate = null;
+  let daysMap = {};
+  let assets = [];
+  let poolSelecting = false;
+  let selectedAssetIds = new Set();
+  let editingDate = null;
+  let dayDirty = false;
+  let dayMode = "image";
+  let dayTextId = 0;
+  let selectedDayText = null;
+  let dayAssetId = null;
+  let dayImageDataUrl = null;
+  let dayCoverPos = { x: 50, y: 50 };
+  let daySnapshot = "";
+  let drawBatchId = 3;
+  let drawShade = 2;
+  let drawBrush = "pencil";
+  let drawErasing = false;
+  let drawCtx = null;
+  let drawing = false;
+  let activeTextBatchId = 1;
+  let activeTextShade = 0;
+  let activeBgBatchId = 3;
+  let activeBgShade = 4;
+  let pickerYear = viewYear;
+  let pickerMonth = viewMonth;
+  let poolPickSelectedId = null;
+  let pendingLeave = null;
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function dateKey(y, m, d) {
+    return `${y}-${pad(m + 1)}-${pad(d)}`;
+  }
+
+  function parseDateKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return { y, m: m - 1, d };
+  }
+
+  function formatDateLabel(key) {
+    const { y, m, d } = parseDateKey(key);
+    return `${y}年${m + 1}月${d}日`;
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(y, m + 1, 0).getDate();
+  }
+
+  function startWeekday(y, m) {
+    return new Date(y, m, 1).getDay();
+  }
+
+  function clampYear(y) {
+    return Math.min(YEAR_MAX, Math.max(YEAR_MIN, y));
+  }
+
+  function getBatchById(batchId) {
+    return colorBatches.find((batch) => batch.id === batchId) || colorBatches[0];
+  }
+
+  function colorFromBatchShade(batchId, shade) {
+    const batch = getBatchById(batchId);
+    const index = Math.min(Math.max(Number(shade) || 0, 0), batch.colors.length - 1);
+    return batch.colors[index];
+  }
+
+  function findColorPosition(color) {
+    const normalized = String(color || "").toLowerCase();
+    for (const batch of colorBatches) {
+      const shade = batch.colors.findIndex((item) => item.toLowerCase() === normalized);
+      if (shade >= 0) return { batchId: batch.id, shade };
+    }
+    return { batchId: colorBatches[0].id, shade: 0 };
+  }
+
+  function shadeGradient(batchId) {
+    return `linear-gradient(90deg, ${getBatchById(batchId).colors.join(", ")})`;
+  }
+
+  function hexToRgb(hex) {
+    const value = hex.replace("#", "");
+    const bigint = parseInt(value, 16);
+    return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function dayHasContent(day) {
+    if (!day) return false;
+    return Boolean(day.thumbDataUrl || day.imageDataUrl || day.drawingDataUrl || (day.texts && day.texts.length) || day.hasTextOnly);
+  }
+
+  function showToast(message) {
+    let toast = document.querySelector(".app-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "app-toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("is-show");
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(() => toast.classList.remove("is-show"), 2200);
+  }
+
+  function openModal({ title, bodyHtml, actions }) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml || "";
+    modalActions.replaceChildren();
+    actions.forEach((action) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = action.className || "ghost-btn";
+      btn.textContent = action.label;
+      btn.addEventListener("click", async () => {
+        closeModal();
+        if (action.onClick) await action.onClick();
+      });
+      modalActions.appendChild(btn);
+    });
+    modalRoot.hidden = false;
+  }
+
+  function closeModal() {
+    modalRoot.hidden = true;
+    modalBody.replaceChildren();
+    modalActions.replaceChildren();
+  }
+
+  function setRatioClass(el) {
+    el.classList.toggle("ratio-square", ratio === "1:1");
+    el.classList.toggle("ratio-portrait", ratio === "3:4");
+  }
+
+  async function refreshData() {
+    daysMap = await YuStorage.getDaysMap();
+    assets = await YuStorage.listAssets();
+  }
+
+  function updateCalTitle() {
+    if (calView === "year") {
+      calTitleBtn.textContent = `${viewYear}年`;
+      calJumpBtn.textContent = "今年";
+    } else {
+      calTitleBtn.textContent = `${viewYear}年${viewMonth + 1}月`;
+      calJumpBtn.textContent = "本月";
+    }
+  }
+
+  function renderMonthGrid() {
+    monthGrid.replaceChildren();
+    setRatioClass(calendarPanel);
+    setRatioClass(monthBoard);
+    const first = startWeekday(viewYear, viewMonth);
+    const total = daysInMonth(viewYear, viewMonth);
+    const prevTotal = daysInMonth(viewYear, viewMonth - 1);
+    const cells = [];
+
+    for (let i = 0; i < first; i += 1) {
+      const dayNum = prevTotal - first + i + 1;
+      const m = viewMonth === 0 ? 11 : viewMonth - 1;
+      const y = viewMonth === 0 ? viewYear - 1 : viewYear;
+      cells.push({ y, m, d: dayNum, outside: true });
+    }
+    for (let d = 1; d <= total; d += 1) {
+      cells.push({ y: viewYear, m: viewMonth, d, outside: false });
+    }
+    while (cells.length % 7 !== 0) {
+      const index = cells.length - (first + total) + 1;
+      const m = viewMonth === 11 ? 0 : viewMonth + 1;
+      const y = viewMonth === 11 ? viewYear + 1 : viewYear;
+      cells.push({ y, m, d: index, outside: true });
+    }
+    while (cells.length < 42) {
+      const last = cells[cells.length - 1];
+      const next = new Date(last.y, last.m, last.d + 1);
+      cells.push({ y: next.getFullYear(), m: next.getMonth(), d: next.getDate(), outside: true });
+    }
+
+    const todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    cells.forEach((cell) => {
+      const key = dateKey(cell.y, cell.m, cell.d);
+      const day = daysMap[key];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-cell";
+      if (cell.outside) btn.classList.add("is-outside");
+      if (key === todayKey) btn.classList.add("is-today");
+      if (highlightDate === key) btn.classList.add("is-highlight");
+      btn.dataset.date = key;
+      btn.innerHTML = `<span class="day-num">${cell.d}</span>`;
+      if (day && day.thumbDataUrl) {
+        const img = document.createElement("img");
+        img.className = "day-thumb";
+        img.src = day.thumbDataUrl;
+        img.alt = "";
+        btn.appendChild(img);
+      } else if (day && dayHasContent(day) && (day.texts || []).length && !day.thumbDataUrl) {
+        btn.classList.add("has-dot");
+        const dot = document.createElement("i");
+        dot.className = "day-dot";
+        btn.appendChild(dot);
+      }
+      btn.addEventListener("click", () => openDayEditor(key));
+      monthGrid.appendChild(btn);
+    });
+  }
+
+  function renderHeatMap() {
+    heatMap.replaceChildren();
+    const jan1 = new Date(viewYear, 0, 1);
+    const start = new Date(jan1);
+    start.setDate(jan1.getDate() - jan1.getDay());
+    const labels = document.createElement("div");
+    labels.className = "heat-labels";
+    ["日", "一", "二", "三", "四", "五", "六"].forEach((label, index) => {
+      if (index % 2 === 1) {
+        const span = document.createElement("span");
+        span.textContent = label;
+        labels.appendChild(span);
+      } else {
+        labels.appendChild(document.createElement("span"));
+      }
+    });
+    heatMap.appendChild(labels);
+
+    const weeks = document.createElement("div");
+    weeks.className = "heat-weeks";
+    for (let w = 0; w < 53; w += 1) {
+      const col = document.createElement("div");
+      col.className = "heat-week";
+      for (let d = 0; d < 7; d += 1) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + w * 7 + d);
+        const key = dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "heat-cell";
+        cell.dataset.date = key;
+        if (date.getFullYear() !== viewYear) cell.classList.add("is-muted");
+        if (dayHasContent(daysMap[key])) cell.classList.add("is-active");
+        cell.title = formatDateLabel(key);
+        cell.addEventListener("click", () => {
+          const parsed = parseDateKey(key);
+          viewYear = parsed.y;
+          viewMonth = parsed.m;
+          highlightDate = key;
+          setCalView("month");
+          renderCalendar();
+          window.setTimeout(() => {
+            const el = monthGrid.querySelector(`[data-date="${key}"]`);
+            if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+          }, 40);
+        });
+        col.appendChild(cell);
+      }
+      weeks.appendChild(col);
+    }
+    heatMap.appendChild(weeks);
+
+    const months = document.createElement("div");
+    months.className = "heat-months";
+    for (let m = 0; m < 12; m += 1) {
+      const span = document.createElement("span");
+      span.textContent = `${m + 1}月`;
+      months.appendChild(span);
+    }
+    heatMap.appendChild(months);
+  }
+
+  function renderYearMonths() {
+    yearMonths.replaceChildren();
+    for (let m = 0; m < 12; m += 1) {
+      const card = document.createElement("article");
+      card.className = "mini-month";
+      const title = document.createElement("h3");
+      title.textContent = `${m + 1}月`;
+      card.appendChild(title);
+      const week = document.createElement("div");
+      week.className = "mini-weekdays";
+      WEEKDAYS.forEach((w) => {
+        const span = document.createElement("span");
+        span.textContent = w;
+        week.appendChild(span);
+      });
+      card.appendChild(week);
+      const grid = document.createElement("div");
+      grid.className = "mini-grid";
+      const first = startWeekday(viewYear, m);
+      const total = daysInMonth(viewYear, m);
+      for (let i = 0; i < first; i += 1) {
+        const span = document.createElement("span");
+        span.className = "mini-day is-empty";
+        grid.appendChild(span);
+      }
+      for (let d = 1; d <= total; d += 1) {
+        const key = dateKey(viewYear, m, d);
+        const day = daysMap[key];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-day";
+        btn.textContent = String(d);
+        if (dayHasContent(day)) btn.classList.add("has-mark");
+        btn.addEventListener("click", () => {
+          viewMonth = m;
+          highlightDate = key;
+          setCalView("month");
+          renderCalendar();
+        });
+        grid.appendChild(btn);
+      }
+      card.appendChild(grid);
+      yearMonths.appendChild(card);
+    }
+  }
+
+  function setCalView(view) {
+    calView = view;
+    calMonthView.hidden = view !== "month";
+    calYearView.hidden = view !== "year";
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    updateCalTitle();
+  }
+
+  function renderCalendar() {
+    updateCalTitle();
+    if (calView === "month") renderMonthGrid();
+    else {
+      renderHeatMap();
+      renderYearMonths();
+    }
+  }
+
+  function renderPool() {
+    poolGrid.replaceChildren();
+    poolEmpty.hidden = assets.length > 0;
+    poolHint.textContent = `已保存 ${assets.length}/${POOL_MAX}`;
+    poolSelectToggle.textContent = poolSelecting ? "完成" : "选择";
+    poolDeleteBtn.hidden = !poolSelecting;
+    poolDeleteBtn.disabled = selectedAssetIds.size === 0;
+    assets.forEach((asset) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "pool-item" + (poolSelecting ? " is-selectable" : "");
+      if (selectedAssetIds.has(asset.id)) item.classList.add("is-selected");
+      item.innerHTML = `<img src="${asset.dataUrl}" alt="" /><span class="pool-check" aria-hidden="true"></span>`;
+      item.addEventListener("click", () => {
+        if (!poolSelecting) return;
+        if (selectedAssetIds.has(asset.id)) selectedAssetIds.delete(asset.id);
+        else selectedAssetIds.add(asset.id);
+        renderPool();
+      });
+      poolGrid.appendChild(item);
+    });
+  }
+
+  function renderMine() {
+    const createdDays = Object.values(daysMap).filter((day) => dayHasContent(day)).length;
+    mineDaysLine.textContent = `已经攒下 ${createdDays} 天给来年`;
+    mineAssetsLine.textContent = `素材池里有 ${assets.length} 张`;
+  }
+
+  function showPanel(tab) {
+    activeTab = tab;
+    appStage.dataset.tab = tab;
+    poolPanel.hidden = tab !== "pool";
+    calendarPanel.hidden = tab !== "calendar";
+    minePanel.hidden = tab !== "mine";
+    dayPanel.hidden = true;
+    tabButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.tab === tab));
+    if (tab === "calendar") renderCalendar();
+    if (tab === "pool") renderPool();
+    if (tab === "mine") renderMine();
+  }
+
+  function markDirty() {
+    dayDirty = true;
+  }
+
+  function currentDayState() {
+    return JSON.stringify({
+      image: dayImageDataUrl,
+      assetId: dayAssetId,
+      pos: dayCoverPos,
+      texts: serializeDayTexts(),
+      drawing: dayDrawCanvas.toDataURL("image/png"),
+    });
+  }
+
+  function serializeDayTexts() {
+    return Array.from(dayTextHost.querySelectorAll(".cover-text")).map((el) => ({
+      text: el.dataset.text || "",
+      fontFamily: el.dataset.fontFamily || "yuanti",
+      fontSize: Number(el.dataset.fontSize || 24),
+      color: el.dataset.color || "#2b2b2b",
+      bgColor: el.dataset.bgColor || "#e8b7a2",
+      bgOpacity: Number(el.dataset.bgOpacity || 0),
+      bold: el.dataset.bold === "true",
+      italic: el.dataset.italic === "true",
+      underline: el.dataset.underline === "true",
+      x: parseFloat(el.style.getPropertyValue("--x")) || 50,
+      y: parseFloat(el.style.getPropertyValue("--y")) || 50,
+      width: parseFloat(el.style.getPropertyValue("--text-width")) || 72,
+    }));
+  }
+
+  function textStateFromElement(element) {
+    return {
+      text: element.dataset.text || "写给来年的一句话",
+      fontFamily: element.dataset.fontFamily || "yuanti",
+      fontSize: Number(element.dataset.fontSize || 24),
+      color: element.dataset.color || "#2b2b2b",
+      bgColor: element.dataset.bgColor || "#e8b7a2",
+      bgOpacity: Number(element.dataset.bgOpacity || 0),
+      bold: element.dataset.bold === "true",
+      italic: element.dataset.italic === "true",
+      underline: element.dataset.underline === "true",
+    };
+  }
+
+  function applyTextStyle(element) {
+    const state = textStateFromElement(element);
+    const [r, g, b] = hexToRgb(state.bgColor);
+    const content = element.querySelector(".text-content");
+    element.style.setProperty("--font-family", fontFamilies[state.fontFamily] || fontFamilies.yuanti);
+    element.style.setProperty("--font-size", `${state.fontSize}px`);
+    element.style.setProperty("--text-color", state.color);
+    element.style.setProperty("--text-bg", `rgba(${r}, ${g}, ${b}, ${state.bgOpacity / 100})`);
+    element.style.setProperty("--font-weight", state.bold ? 700 : 400);
+    element.style.setProperty("--font-style", state.italic ? "italic" : "normal");
+    element.style.setProperty("--text-decoration", state.underline ? "underline" : "none");
+    if (content && content.textContent !== state.text) content.textContent = state.text;
+  }
+
+  function renderBatchTabs(container, activeBatchId, onSelect) {
+    container.replaceChildren();
+    colorBatches.forEach((batch) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "color-batch" + (batch.id === activeBatchId ? " is-active" : "");
+      button.style.setProperty("--batch-dot", batch.dot);
+      button.addEventListener("click", () => onSelect(batch.id));
+      container.appendChild(button);
+    });
+  }
+
+  function syncShadeSlider(input, batchId, shade) {
+    input.max = String(getBatchById(batchId).colors.length - 1);
+    input.value = String(shade);
+    input.style.setProperty("--shade-track", shadeGradient(batchId));
+    input.style.setProperty("--shade-thumb", colorFromBatchShade(batchId, shade));
+  }
+
+  function renderDayTextColors() {
+    renderBatchTabs(dayTextColorBatches, activeTextBatchId, (batchId) => {
+      activeTextBatchId = batchId;
+      const color = colorFromBatchShade(activeTextBatchId, activeTextShade);
+      if (selectedDayText) {
+        selectedDayText.dataset.color = color;
+        applyTextStyle(selectedDayText);
+        markDirty();
+      }
+      renderDayTextColors();
+    });
+    syncShadeSlider(dayTextShadeInput, activeTextBatchId, activeTextShade);
+  }
+
+  function renderDayBgColors() {
+    renderBatchTabs(dayBgColorBatches, activeBgBatchId, (batchId) => {
+      activeBgBatchId = batchId;
+      const color = colorFromBatchShade(activeBgBatchId, activeBgShade);
+      if (selectedDayText) {
+        selectedDayText.dataset.bgColor = color;
+        applyTextStyle(selectedDayText);
+        markDirty();
+      }
+      renderDayBgColors();
+    });
+    syncShadeSlider(dayBgShadeInput, activeBgBatchId, activeBgShade);
+  }
+
+  function renderDrawColors() {
+    renderBatchTabs(drawColorBatches, drawBatchId, (batchId) => {
+      drawBatchId = batchId;
+      drawErasing = false;
+      syncDrawModeButtons();
+      renderDrawColors();
+    });
+    syncShadeSlider(drawShadeInput, drawBatchId, drawShade);
+  }
+
+  function syncDrawModeButtons() {
+    drawEraserBtn.classList.toggle("is-active", drawErasing);
+    drawBrushButtons.forEach((btn) => {
+      btn.classList.toggle("is-active", !drawErasing && btn.dataset.brush === drawBrush);
+    });
+  }
+
+  function selectDayText(element) {
+    if (dayMode === "draw") return;
+    if (selectedDayText) selectedDayText.classList.remove("is-selected");
+    selectedDayText = element;
+    if (!element) {
+      dayTextPanel.hidden = true;
+      return;
+    }
+    selectedDayText.classList.add("is-selected");
+    const state = textStateFromElement(element);
+    dayFontFamilySelect.value = state.fontFamily;
+    dayFontSizeInput.value = state.fontSize;
+    dayBgOpacityInput.value = state.bgOpacity;
+    dayBoldBtn.classList.toggle("is-active", state.bold);
+    dayItalicBtn.classList.toggle("is-active", state.italic);
+    dayUnderlineBtn.classList.toggle("is-active", state.underline);
+    const textPos = findColorPosition(state.color);
+    const bgPos = findColorPosition(state.bgColor);
+    activeTextBatchId = textPos.batchId;
+    activeTextShade = textPos.shade;
+    activeBgBatchId = bgPos.batchId;
+    activeBgShade = bgPos.shade;
+    renderDayTextColors();
+    renderDayBgColors();
+    dayTextPanel.hidden = false;
+  }
+
+  function createDayText(options = {}, { silent = false } = {}) {
+    const element = document.createElement("div");
+    element.className = "cover-text";
+    element.dataset.id = String(++dayTextId);
+    element.dataset.text = options.text || "写给来年的一句话";
+    element.dataset.fontFamily = options.fontFamily || "yuanti";
+    element.dataset.fontSize = String(options.fontSize || 24);
+    element.dataset.color = options.color || "#2b2b2b";
+    element.dataset.bgColor = options.bgColor || "#e8b7a2";
+    element.dataset.bgOpacity = String(options.bgOpacity || 0);
+    element.dataset.bold = String(Boolean(options.bold));
+    element.dataset.italic = String(Boolean(options.italic));
+    element.dataset.underline = String(Boolean(options.underline));
+    element.style.setProperty("--x", `${options.x || 50}%`);
+    element.style.setProperty("--y", `${options.y || 50}%`);
+    element.style.setProperty("--text-width", `${options.width || 72}%`);
+
+    const content = document.createElement("span");
+    content.className = "text-content";
+    content.contentEditable = "true";
+    content.spellcheck = false;
+    element.appendChild(content);
+
+    const tools = document.createElement("span");
+    tools.className = "layer-tools";
+    tools.innerHTML = '<button type="button" class="layer-tool" data-action="delete">x</button>';
+    element.appendChild(tools);
+
+    tools.addEventListener("click", (event) => {
+      if (dayMode === "draw") return;
+      if (event.target.dataset.action === "delete") {
+        element.remove();
+        if (selectedDayText === element) selectDayText(null);
+        markDirty();
+      }
+    });
+
+    content.addEventListener("input", () => {
+      element.dataset.text = content.textContent || "";
+      markDirty();
+    });
+    content.addEventListener("focus", () => {
+      if (dayMode !== "draw") selectDayText(element);
+    });
+    element.addEventListener("pointerdown", (event) => {
+      if (dayMode === "draw") return;
+      if (event.target.closest(".layer-tool")) return;
+      selectDayText(element);
+      const rect = dayCanvas.getBoundingClientRect();
+      element.setPointerCapture(event.pointerId);
+      const move = (moveEvent) => {
+        const x = ((moveEvent.clientX - rect.left) / rect.width) * 100;
+        const y = ((moveEvent.clientY - rect.top) / rect.height) * 100;
+        element.style.setProperty("--x", `${Math.min(Math.max(x, 8), 92)}%`);
+        element.style.setProperty("--y", `${Math.min(Math.max(y, 8), 92)}%`);
+        markDirty();
+      };
+      const up = () => {
+        element.removeEventListener("pointermove", move);
+        element.removeEventListener("pointerup", up);
+        element.removeEventListener("pointercancel", up);
+      };
+      element.addEventListener("pointermove", move);
+      element.addEventListener("pointerup", up);
+      element.addEventListener("pointercancel", up);
+    });
+
+    dayTextHost.appendChild(element);
+    applyTextStyle(element);
+    if (!silent) {
+      selectDayText(element);
+      content.focus();
+      markDirty();
+    }
+    return element;
+  }
+
+  function resizeDrawCanvas() {
+    const rect = dayCanvas.getBoundingClientRect();
+    const ratioScale = window.devicePixelRatio || 1;
+    dayDrawCanvas.width = Math.max(1, Math.floor(rect.width * ratioScale));
+    dayDrawCanvas.height = Math.max(1, Math.floor(rect.height * ratioScale));
+    dayDrawCanvas.style.width = `${rect.width}px`;
+    dayDrawCanvas.style.height = `${rect.height}px`;
+    drawCtx = dayDrawCanvas.getContext("2d");
+    drawCtx.setTransform(ratioScale, 0, 0, ratioScale, 0, 0);
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+  }
+
+  function loadDrawing(dataUrl) {
+    resizeDrawCanvas();
+    if (!dataUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      drawCtx.clearRect(0, 0, dayDrawCanvas.width, dayDrawCanvas.height);
+      drawCtx.drawImage(img, 0, 0, dayCanvas.clientWidth, dayCanvas.clientHeight);
+    };
+    img.src = dataUrl;
+  }
+
+  function setDayImage(dataUrl, assetId = null) {
+    dayImageDataUrl = dataUrl;
+    dayAssetId = assetId;
+    dayCoverPos = { x: 50, y: 50 };
+    if (dataUrl) {
+      dayImage.hidden = false;
+      dayRemoveImageBtn.hidden = false;
+      dayImage.src = dataUrl;
+      dayImage.style.setProperty("--cover-x", "50%");
+      dayImage.style.setProperty("--cover-y", "50%");
+      dayPlaceholder.classList.add("is-hidden");
+    } else {
+      dayImage.hidden = true;
+      dayRemoveImageBtn.hidden = true;
+      dayImage.removeAttribute("src");
+      dayPlaceholder.classList.remove("is-hidden");
+    }
+    markDirty();
+  }
+
+  function setDayMode(mode) {
+    dayMode = mode;
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.mode === mode);
+    });
+    dayPlaceholder.classList.toggle("is-tools-hidden", mode !== "image");
+    dayTextTools.hidden = mode !== "text";
+    dayDrawTools.hidden = mode !== "draw";
+    dayCanvas.classList.toggle("is-drawing", mode === "draw");
+    if (mode !== "text") {
+      selectDayText(null);
+      dayTextPanel.hidden = true;
+    }
+    dayTextHost.classList.toggle("is-locked", mode === "draw");
+  }
+
+  async function openDayEditor(key) {
+    editingDate = key;
+    dayDirty = false;
+    dayPanel.hidden = false;
+    poolPanel.hidden = true;
+    calendarPanel.hidden = true;
+    minePanel.hidden = true;
+    dayTitle.textContent = formatDateLabel(key);
+    setRatioClass(dayCanvas);
+    dayTextHost.replaceChildren();
+    selectedDayText = null;
+    dayTextPanel.hidden = true;
+    setDayMode("image");
+
+    const day = daysMap[key];
+    dayImageDataUrl = day?.imageDataUrl || null;
+    dayAssetId = day?.assetId || null;
+    dayCoverPos = day?.coverPos || { x: 50, y: 50 };
+    if (dayImageDataUrl) {
+      dayImage.hidden = false;
+      dayRemoveImageBtn.hidden = false;
+      dayImage.src = dayImageDataUrl;
+      dayImage.style.setProperty("--cover-x", `${dayCoverPos.x}%`);
+      dayImage.style.setProperty("--cover-y", `${dayCoverPos.y}%`);
+      dayPlaceholder.classList.add("is-hidden");
+    } else {
+      dayImage.hidden = true;
+      dayRemoveImageBtn.hidden = true;
+      dayImage.removeAttribute("src");
+      dayPlaceholder.classList.remove("is-hidden");
+    }
+
+    (day?.texts || []).forEach((text) => createDayText(text, { silent: true }));
+    selectDayText(null);
+    dayDirty = false;
+    window.requestAnimationFrame(() => {
+      loadDrawing(day?.drawingDataUrl || null);
+      daySnapshot = currentDayState();
+      dayDirty = false;
+    });
+  }
+
+  async function makeThumb() {
+    const width = 180;
+    const height = ratio === "1:1" ? 180 : Math.round((180 * 4) / 3);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f7f1ea";
+    ctx.fillRect(0, 0, width, height);
+    if (dayImageDataUrl) {
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.max(width / img.width, height / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          const x = ((dayCoverPos.x / 100) * (width - w));
+          const y = ((dayCoverPos.y / 100) * (height - h));
+          ctx.drawImage(img, x, y, w, h);
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = dayImageDataUrl;
+      });
+    }
+    if (dayDrawCanvas.width > 0) {
+      ctx.drawImage(dayDrawCanvas, 0, 0, width, height);
+    }
+    const hasInk = dayImageDataUrl || hasDrawingInk();
+    return hasInk ? canvas.toDataURL("image/jpeg", 0.72) : null;
+  }
+
+  function hasDrawingInk() {
+    if (!drawCtx || !dayDrawCanvas.width) return false;
+    try {
+      const sample = drawCtx.getImageData(0, 0, dayDrawCanvas.width, dayDrawCanvas.height);
+      for (let i = 3; i < sample.data.length; i += 32) {
+        if (sample.data[i] > 8) return true;
+      }
+    } catch (_) {
+      return Boolean(dayDrawCanvas.toDataURL("image/png").length > 1000);
+    }
+    return false;
+  }
+
+  async function saveDay() {
+    if (!editingDate) return;
+    const texts = serializeDayTexts();
+    const drawingDataUrl = dayDrawCanvas.toDataURL("image/png");
+    const thumbDataUrl = await makeThumb();
+    const previous = daysMap[editingDate];
+    const payload = {
+      id: editingDate,
+      imageDataUrl: dayImageDataUrl,
+      assetId: dayAssetId,
+      coverPos: { ...dayCoverPos },
+      texts,
+      drawingDataUrl,
+      thumbDataUrl,
+      hasTextOnly: !thumbDataUrl && texts.length > 0,
+      updatedAt: Date.now(),
+    };
+    await YuStorage.putDay(payload);
+
+    if (previous?.assetId && previous.assetId !== dayAssetId) {
+      const oldAsset = await YuStorage.getAsset(previous.assetId);
+      if (oldAsset) {
+        oldAsset.usedOn = (oldAsset.usedOn || []).filter((key) => key !== editingDate);
+        await YuStorage.putAsset(oldAsset);
+      }
+    }
+
+    if (dayAssetId) {
+      const asset = await YuStorage.getAsset(dayAssetId);
+      if (asset) {
+        const usedOn = new Set(asset.usedOn || []);
+        usedOn.add(editingDate);
+        asset.usedOn = Array.from(usedOn);
+        await YuStorage.putAsset(asset);
+      }
+    }
+
+    daysMap[editingDate] = payload;
+    daySnapshot = currentDayState();
+    dayDirty = false;
+    showToast("已保存");
+    renderMine();
+  }
+
+  function confirmLeave(next) {
+    if (!dayDirty && currentDayState() === daySnapshot) {
+      next();
+      return;
+    }
+    pendingLeave = next;
+    openModal({
+      title: "是否保存",
+      bodyHtml: "<p>当前日期的编辑还没保存，要先保存吗？</p>",
+      actions: [
+        { label: "取消", className: "ghost-btn", onClick: () => { pendingLeave = null; } },
+        {
+          label: "不保存",
+          className: "ghost-btn",
+          onClick: () => {
+            const fn = pendingLeave;
+            pendingLeave = null;
+            dayDirty = false;
+            if (fn) fn();
+          },
+        },
+        {
+          label: "保存",
+          className: "solid-btn",
+          onClick: async () => {
+            await saveDay();
+            const fn = pendingLeave;
+            pendingLeave = null;
+            if (fn) fn();
+          },
+        },
+      ],
+    });
+  }
+
+  function leaveDayEditor(toTab = "calendar") {
+    editingDate = null;
+    dayPanel.hidden = true;
+    showPanel(toTab);
+  }
+
+  function openDatePicker() {
+    pickerYear = viewYear;
+    pickerMonth = viewMonth;
+    datePickerTitle.textContent = calView === "year" ? "选择年份" : "选择年月";
+    monthPickerList.hidden = calView === "year";
+    yearPickerList.replaceChildren();
+    monthPickerList.replaceChildren();
+    for (let y = YEAR_MAX; y >= YEAR_MIN; y -= 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "picker-item" + (y === pickerYear ? " is-active" : "");
+      btn.textContent = `${y}年`;
+      btn.addEventListener("click", () => {
+        pickerYear = y;
+        openDatePicker();
+      });
+      yearPickerList.appendChild(btn);
+    }
+    for (let m = 0; m < 12; m += 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "picker-item" + (m === pickerMonth ? " is-active" : "");
+      btn.textContent = `${m + 1}月`;
+      btn.addEventListener("click", () => {
+        pickerMonth = m;
+        openDatePicker();
+      });
+      monthPickerList.appendChild(btn);
+    }
+    datePickerSheet.hidden = false;
+    const activeYear = yearPickerList.querySelector(".is-active");
+    if (activeYear) activeYear.scrollIntoView({ block: "center" });
+  }
+
+  async function openPoolPicker() {
+    await refreshData();
+    poolPickSelectedId = null;
+    poolPickConfirm.disabled = true;
+    poolPickGrid.replaceChildren();
+    if (!assets.length) {
+      poolPickGrid.innerHTML = '<p class="empty-hint">素材池还是空的，先去素材池上传吧</p>';
+    } else {
+      assets.forEach((asset) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pool-item";
+        btn.innerHTML = `<img src="${asset.dataUrl}" alt="" />`;
+        btn.addEventListener("click", () => {
+          poolPickSelectedId = asset.id;
+          poolPickGrid.querySelectorAll(".pool-item").forEach((el) => el.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          poolPickConfirm.disabled = false;
+        });
+        poolPickGrid.appendChild(btn);
+      });
+    }
+    poolPickSheet.hidden = false;
+  }
+
+  async function addPoolFiles(fileList) {
+    const files = Array.from(fileList || []).filter((file) => file.type.startsWith("image/"));
+    if (!files.length) return;
+    if (files.length > POOL_UPLOAD_MAX) {
+      showToast(`一次最多上传 ${POOL_UPLOAD_MAX} 张`);
+      return;
+    }
+    if (assets.length >= POOL_MAX) {
+      showToast(`素材池最多 ${POOL_MAX} 张`);
+      return;
+    }
+    const room = POOL_MAX - assets.length;
+    const accepted = files.slice(0, room);
+    if (accepted.length < files.length) showToast(`还能再上传 ${room} 张`);
+    for (const file of accepted) {
+      const dataUrl = await readFileAsDataUrl(file);
+      await YuStorage.putAsset({
+        id: uid("asset"),
+        dataUrl,
+        createdAt: Date.now(),
+        usedOn: [],
+      });
+    }
+    await refreshData();
+    renderPool();
+    renderMine();
+  }
+
+  async function deleteSelectedAssets() {
+    const ids = Array.from(selectedAssetIds);
+    if (!ids.length) return;
+    const usedMap = [];
+    ids.forEach((id) => {
+      const asset = assets.find((item) => item.id === id);
+      if (asset && asset.usedOn && asset.usedOn.length) {
+        usedMap.push({ id, dates: asset.usedOn });
+      }
+    });
+
+    const runDelete = async () => {
+      await YuStorage.deleteAssets(ids);
+      selectedAssetIds.clear();
+      poolSelecting = false;
+      await refreshData();
+      renderPool();
+      renderMine();
+      renderCalendar();
+      showToast("已删除");
+    };
+
+    if (!usedMap.length) {
+      openModal({
+        title: "删除素材",
+        bodyHtml: `<p>确定删除选中的 ${ids.length} 张图片吗？</p>`,
+        actions: [
+          { label: "取消", className: "ghost-btn" },
+          { label: "删除", className: "solid-btn danger-btn", onClick: runDelete },
+        ],
+      });
+      return;
+    }
+
+    const lines = usedMap
+      .map((item) => `<li>${item.dates.map(formatDateLabel).join("、")}</li>`)
+      .join("");
+    openModal({
+      title: "这些图片已应用到日历",
+      bodyHtml: `<p>删除后，对应日期将失去这张底图引用：</p><ul class="date-list">${lines}</ul><p>是否删除？</p>`,
+      actions: [
+        { label: "取消", className: "ghost-btn" },
+        { label: "删除", className: "solid-btn danger-btn", onClick: runDelete },
+      ],
+    });
+  }
+
+  async function enterApp(options = {}) {
+    ratio = options.ratio || YuStorage.readMeta().ratio || "3:4";
+    YuStorage.writeMeta({ onboarded: true, ratio });
+    await refreshData();
+    appShell.classList.add("is-active");
+    appShell.setAttribute("aria-hidden", "false");
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    highlightDate = null;
+    setCalView("month");
+    showPanel("calendar");
+    setRatioClass(calendarPanel);
+    setRatioClass(monthBoard);
+    setRatioClass(dayCanvas);
+    renderDrawColors();
+    renderDayTextColors();
+    renderDayBgColors();
+    syncDrawModeButtons();
+  }
+
+  async function bootIfNeeded() {
+    const meta = YuStorage.readMeta();
+    if (meta.onboarded) {
+      document.getElementById("landing")?.setAttribute("aria-hidden", "true");
+      document.getElementById("landing")?.classList.add("is-leaving");
+      document.getElementById("journey")?.setAttribute("aria-hidden", "true");
+      document.getElementById("coverPage")?.setAttribute("aria-hidden", "true");
+      await enterApp({ ratio: meta.ratio });
+    }
+  }
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      if (!dayPanel.hidden) {
+        confirmLeave(() => leaveDayEditor(tab));
+        return;
+      }
+      showPanel(tab);
+    });
+  });
+
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setCalView(btn.dataset.view);
+      renderCalendar();
+    });
+  });
+
+  calPrevBtn.addEventListener("click", () => {
+    if (calView === "year") viewYear = clampYear(viewYear - 1);
+    else {
+      const date = new Date(viewYear, viewMonth - 1, 1);
+      viewYear = clampYear(date.getFullYear());
+      viewMonth = date.getMonth();
+    }
+    highlightDate = null;
+    renderCalendar();
+  });
+
+  calNextBtn.addEventListener("click", () => {
+    if (calView === "year") viewYear = clampYear(viewYear + 1);
+    else {
+      const date = new Date(viewYear, viewMonth + 1, 1);
+      viewYear = clampYear(date.getFullYear());
+      viewMonth = date.getMonth();
+    }
+    highlightDate = null;
+    renderCalendar();
+  });
+
+  calJumpBtn.addEventListener("click", () => {
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    highlightDate = dateKey(viewYear, viewMonth, now.getDate());
+    if (calView === "year") setCalView("year");
+    else setCalView("month");
+    renderCalendar();
+  });
+
+  calTitleBtn.addEventListener("click", openDatePicker);
+  datePickerClose.addEventListener("click", () => {
+    datePickerSheet.hidden = true;
+  });
+  datePickerConfirm.addEventListener("click", () => {
+    viewYear = clampYear(pickerYear);
+    if (calView === "month") viewMonth = pickerMonth;
+    datePickerSheet.hidden = true;
+    highlightDate = null;
+    renderCalendar();
+  });
+
+  poolSelectToggle.addEventListener("click", () => {
+    poolSelecting = !poolSelecting;
+    selectedAssetIds.clear();
+    renderPool();
+  });
+  poolDeleteBtn.addEventListener("click", deleteSelectedAssets);
+  poolUploadBtn.addEventListener("click", () => poolImageInput.click());
+  poolImageInput.addEventListener("change", async () => {
+    await addPoolFiles(poolImageInput.files);
+    poolImageInput.value = "";
+  });
+
+  clearAllBtn.addEventListener("click", () => {
+    openModal({
+      title: "清空全部数据",
+      bodyHtml: "<p>会清除封面、比例、日历与素材池，并回到首页启程。此操作不可恢复。</p>",
+      actions: [
+        { label: "取消", className: "ghost-btn" },
+        {
+          label: "删除",
+          className: "solid-btn danger-btn",
+          onClick: async () => {
+            await YuStorage.clearAll();
+            window.location.reload();
+          },
+        },
+      ],
+    });
+  });
+
+  dayBackBtn.addEventListener("click", () => confirmLeave(() => leaveDayEditor("calendar")));
+  daySaveBtn.addEventListener("click", saveDay);
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setDayMode(btn.dataset.mode));
+  });
+
+  dayUploadBtn.addEventListener("click", () => dayImageInput.click());
+  dayRemoveImageBtn.addEventListener("click", () => setDayImage(null, null));
+  dayImageInput.addEventListener("change", async () => {
+    const file = dayImageInput.files && dayImageInput.files[0];
+    dayImageInput.value = "";
+    if (!file) return;
+    const dataUrl = await readFileAsDataUrl(file);
+    setDayImage(dataUrl, null);
+  });
+  dayPickPoolBtn.addEventListener("click", openPoolPicker);
+  poolPickClose.addEventListener("click", () => {
+    poolPickSheet.hidden = true;
+  });
+  poolPickCancel.addEventListener("click", () => {
+    poolPickSheet.hidden = true;
+  });
+  poolPickConfirm.addEventListener("click", async () => {
+    if (!poolPickSelectedId) return;
+    const asset = await YuStorage.getAsset(poolPickSelectedId);
+    poolPickSheet.hidden = true;
+    if (!asset) return;
+    setDayImage(asset.dataUrl, asset.id);
+  });
+
+  dayAddTextBtn.addEventListener("click", () => createDayText());
+
+  dayFontFamilySelect.addEventListener("change", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.fontFamily = dayFontFamilySelect.value;
+    applyTextStyle(selectedDayText);
+    markDirty();
+  });
+  dayFontSizeInput.addEventListener("input", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.fontSize = dayFontSizeInput.value;
+    applyTextStyle(selectedDayText);
+    markDirty();
+  });
+  dayBgOpacityInput.addEventListener("input", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.bgOpacity = dayBgOpacityInput.value;
+    applyTextStyle(selectedDayText);
+    markDirty();
+  });
+  dayBoldBtn.addEventListener("click", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.bold = String(selectedDayText.dataset.bold !== "true");
+    applyTextStyle(selectedDayText);
+    dayBoldBtn.classList.toggle("is-active");
+    markDirty();
+  });
+  dayItalicBtn.addEventListener("click", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.italic = String(selectedDayText.dataset.italic !== "true");
+    applyTextStyle(selectedDayText);
+    dayItalicBtn.classList.toggle("is-active");
+    markDirty();
+  });
+  dayUnderlineBtn.addEventListener("click", () => {
+    if (!selectedDayText) return;
+    selectedDayText.dataset.underline = String(selectedDayText.dataset.underline !== "true");
+    applyTextStyle(selectedDayText);
+    dayUnderlineBtn.classList.toggle("is-active");
+    markDirty();
+  });
+  dayTextShadeInput.addEventListener("input", () => {
+    activeTextShade = Number(dayTextShadeInput.value);
+    const color = colorFromBatchShade(activeTextBatchId, activeTextShade);
+    dayTextShadeInput.style.setProperty("--shade-thumb", color);
+    if (!selectedDayText) return;
+    selectedDayText.dataset.color = color;
+    applyTextStyle(selectedDayText);
+    markDirty();
+  });
+  dayBgShadeInput.addEventListener("input", () => {
+    activeBgShade = Number(dayBgShadeInput.value);
+    const color = colorFromBatchShade(activeBgBatchId, activeBgShade);
+    dayBgShadeInput.style.setProperty("--shade-thumb", color);
+    if (!selectedDayText) return;
+    selectedDayText.dataset.bgColor = color;
+    applyTextStyle(selectedDayText);
+    markDirty();
+  });
+
+  drawShadeInput.addEventListener("input", () => {
+    drawShade = Number(drawShadeInput.value);
+    drawShadeInput.style.setProperty("--shade-thumb", colorFromBatchShade(drawBatchId, drawShade));
+  });
+  drawBrushButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      drawBrush = btn.dataset.brush;
+      drawErasing = false;
+      syncDrawModeButtons();
+    });
+  });
+  drawEraserBtn.addEventListener("click", () => {
+    drawErasing = true;
+    syncDrawModeButtons();
+  });
+  drawClearBtn.addEventListener("click", () => {
+    if (!drawCtx) return;
+    drawCtx.clearRect(0, 0, dayCanvas.clientWidth, dayCanvas.clientHeight);
+    markDirty();
+  });
+
+  dayDrawCanvas.addEventListener("pointerdown", (event) => {
+    if (dayMode !== "draw" || !drawCtx) return;
+    drawing = true;
+    dayDrawCanvas.setPointerCapture(event.pointerId);
+    const rect = dayDrawCanvas.getBoundingClientRect();
+    drawCtx.beginPath();
+    drawCtx.moveTo(event.clientX - rect.left, event.clientY - rect.top);
+  });
+  dayDrawCanvas.addEventListener("pointermove", (event) => {
+    if (!drawing || !drawCtx) return;
+    const rect = dayDrawCanvas.getBoundingClientRect();
+    const baseSize = Number(drawSizeInput.value) || 8;
+    const brushSize = {
+      pencil: baseSize * 0.72,
+      brush: baseSize * 1.35,
+      pen: baseSize * 0.9,
+      oil: baseSize * 1.1,
+    }[drawBrush] || baseSize;
+    drawCtx.lineWidth = drawErasing ? baseSize * 1.4 : brushSize;
+    drawCtx.globalAlpha = drawErasing ? 1 : ({ pencil: 0.55, brush: 0.78, pen: 0.95, oil: 0.88 }[drawBrush] || 0.9);
+    if (drawErasing) {
+      drawCtx.globalCompositeOperation = "destination-out";
+      drawCtx.strokeStyle = "rgba(0,0,0,1)";
+    } else {
+      drawCtx.globalCompositeOperation = "source-over";
+      drawCtx.strokeStyle = colorFromBatchShade(drawBatchId, drawShade);
+      drawCtx.lineCap = drawBrush === "pen" ? "butt" : "round";
+    }
+    drawCtx.lineTo(event.clientX - rect.left, event.clientY - rect.top);
+    drawCtx.stroke();
+    drawCtx.beginPath();
+    drawCtx.moveTo(event.clientX - rect.left, event.clientY - rect.top);
+    markDirty();
+  });
+  const endDraw = () => {
+    drawing = false;
+    if (drawCtx) {
+      drawCtx.globalCompositeOperation = "source-over";
+      drawCtx.globalAlpha = 1;
+      drawCtx.lineCap = "round";
+    }
+  };
+  dayDrawCanvas.addEventListener("pointerup", endDraw);
+  dayDrawCanvas.addEventListener("pointercancel", endDraw);
+
+  dayImage.addEventListener("pointerdown", (event) => {
+    if (dayMode !== "image" || dayImage.hidden) return;
+    event.preventDefault();
+    const rect = dayCanvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const start = { ...dayCoverPos };
+    const move = (moveEvent) => {
+      const dx = ((moveEvent.clientX - startX) / rect.width) * 100;
+      const dy = ((moveEvent.clientY - startY) / rect.height) * 100;
+      dayCoverPos = {
+        x: Math.min(Math.max(start.x - dx, 0), 100),
+        y: Math.min(Math.max(start.y - dy, 0), 100),
+      };
+      dayImage.style.setProperty("--cover-x", `${dayCoverPos.x}%`);
+      dayImage.style.setProperty("--cover-y", `${dayCoverPos.y}%`);
+      markDirty();
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+
+  modalBackdrop.addEventListener("click", closeModal);
+  window.addEventListener("resize", () => {
+    if (!dayPanel.hidden) {
+      const drawingUrl = dayDrawCanvas.toDataURL("image/png");
+      loadDrawing(drawingUrl);
+    }
+  });
+
+  window.YuApp = {
+    enter: enterApp,
+    bootIfNeeded,
+  };
+
+  bootIfNeeded();
+})();
